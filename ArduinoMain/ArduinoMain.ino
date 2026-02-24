@@ -1,3 +1,6 @@
+#include <DHT.h>
+#include <Grove_Temperature_And_Humidity_Sensor.h>
+
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <PubSubClient.h>
@@ -5,9 +8,11 @@
 
 
 #define ON_OFF_SWITCH_PIN 2
+#define TEMPERATURE_HUMIDITY 10
 #define LED_PIN 11
+#define DHTTYPE DHT11
 
-
+DHT dht(TEMPERATURE_HUMIDITY, DHTTYPE);
 
 // ---------------- WIFI ----------------
 const char* ssid     = WIFI_SSID;
@@ -65,6 +70,9 @@ void setup() {
   Serial.begin(9600);
   delay(1000);
 
+  Wire.begin();
+  dht.begin();
+
   connectWifi();
 
   // per test (in produzione: CA cert)
@@ -86,34 +94,47 @@ void loop() {
   } else {
     Serial.println("Switch is OFF");
     digitalWrite(LED_PIN, LOW);
-
+    return;
   }
   delay(100);
 
+//-------------temperature & humidity--------------
+  float temp_hum_val[2] = {0};
+  if (!dht.readTempAndHumidity(temp_hum_val)) {
+    Serial.print("Humidity: ");
+    Serial.print(temp_hum_val[0]);
+    Serial.print(" %\t");
+    Serial.print("Temperature: ");
+    Serial.print(temp_hum_val[1]);
+    Serial.println(" *C");
+  } else {
+    Serial.println("Failed to get temperature and humidity value.");
+  }
 
-  // if (!client.connected()) connectAbly();
-  // client.loop();
 
-  // // JSON (string)
-  // char payload[128];
-  // snprintf(payload, sizeof(payload),
-  //          "{\"alpha\":%d,\"beta\":%d,\"gamma\":%d}",
-  //          alphaVal, betaVal, gammaVal);
+  if (!client.connected()) connectAbly();
+  client.loop();
 
-  // bool ok = client.publish("motion", payload);
+  // JSON (string)
+  char payload[128];
+  snprintf(payload, sizeof(payload),
+           "{\"alpha\":%d,\"beta\":%d,\"gamma\":%d}",
+           alphaVal, betaVal, gammaVal);
 
-  // Serial.print("Sent: ");
-  // Serial.println(payload);
-  // Serial.println(ok ? "OK" : "FAILED");
+  bool ok = client.publish("motion", payload);
 
-  // // fake data
-  // alphaVal = (alphaVal + 10) % 360;
+  Serial.print("Sent: ");
+  Serial.println(payload);
+  Serial.println(ok ? "OK" : "FAILED");
 
-  // betaVal += 5;
-  // if (betaVal > 90) betaVal = -90;
+  // fake data
+  alphaVal = (alphaVal + 10) % 360;
 
-  // gammaVal += 7;
-  // if (gammaVal > 90) gammaVal = -90;
+  betaVal += 5;
+  if (betaVal > 90) betaVal = -90;
 
-  // delay(200); 
+  gammaVal += 7;
+  if (gammaVal > 90) gammaVal = -90;
+
+  delay(200); 
 }

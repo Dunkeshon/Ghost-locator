@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghost Locator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 400px;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+        }
+
+        p {
+            font-size: 0.95rem;
+            color: #999;
+            margin-bottom: 24px;
+        }
+
+        #qr-img {
+            border-radius: 12px;
+            background: #fff;
+            padding: 12px;
+            width: 280px;
+            height: 280px;
+        }
+
+        .url {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: #7b8cff;
+            word-break: break-all;
+        }
+
+        a {
+            color: #7b8cff;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>👻 Ghost Locator</h1>
+        <p>Scan the QR code to open the receiver on your phone</p>
+        <img id="qr-img" alt="QR Code">
+        <div class="url" id="url-text"></div>
+    </div>
+    <script>
+        fetch("/qr")
+            .then(r => r.json())
+            .then(({ url, qr }) => {
+                document.getElementById("qr-img").src = qr;
+                document.getElementById("url-text").innerHTML =
+                    `<a href="${url}" target="_blank">${url}</a>`;
+            });
+    </script>
+</body>
+
+</html>

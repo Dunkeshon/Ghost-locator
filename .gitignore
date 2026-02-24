@@ -1,3 +1,7 @@
 # Secret/config files — never push these
+.env
 config.js
 ArduinoMain/secrets.h
+
+# Dependencies
+node_modules/
