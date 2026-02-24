@@ -1,0 +1,3 @@
+# Secret/config files — never push these
+config.js
+ArduinoMain/secrets.h
