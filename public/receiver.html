@@ -2,15 +2,32 @@
 <html>
 
 <head>
-    <title>Receiver</title>
+    <title>Ghost Locator — Receiver</title>
     <link rel="stylesheet" href="receiver.css">
 </head>
 
 <body>
-    <div id="info">Waiting...</div>
-    <div id="ball"></div>
+    <div id="status">Connecting...</div>
 
-    <script src="/socket.io/socket.io.js"></script>
+    <div class="sensors">
+        <div class="sensor-card">
+            <div class="sensor-label">🌡️ Temp</div>
+            <div class="sensor-val" id="val-temp">—</div>
+        </div>
+        <div class="sensor-card">
+            <div class="sensor-label">💧 Humidity</div>
+            <div class="sensor-val" id="val-hum">—</div>
+        </div>
+        <div class="sensor-card">
+            <div class="sensor-label">⚡ EMF</div>
+            <div class="sensor-val" id="val-emf">—</div>
+        </div>
+    </div>
+
+    <!-- Test button — triggers ESP32 vibrate pattern -->
+    <button id="vibrate-btn">⚡ Vibrate</button>
+
+    <script src="https://cdn.ably.com/lib/ably.min-2.js"></script>
     <script src="receiver.js"></script>
 </body>
 

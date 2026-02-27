@@ -1,26 +1,54 @@
-var socket = io();
+// Connect to Ably via token from serverless function
+fetch("/api/token")
+  .then(function (r) { return r.json(); })
+  .then(function (tokenRequest) {
+    var client = new Ably.Realtime({
+      authCallback: function (params, cb) { cb(null, tokenRequest); }
+    });
 
-var ball = document.getElementById("ball");
-var info = document.getElementById("info");
+    // ── Subscribe to sensor data ──────────────────────────────────────────
+    var motionChannel = client.channels.get("motion");
 
-socket.on("motion", function (data) {
-  info.innerHTML =
-    "alpha: " +
-    data.alpha +
-    "<br>" +
-    "beta: " +
-    data.beta +
-    "<br>" +
-    "gamma: " +
-    data.gamma;
+    motionChannel.subscribe(function (msg) {
+      var data;
 
-  var x = map(data.gamma, -90, 90, 0, window.innerWidth);
-  var y = map(data.beta, -90, 90, 0, window.innerHeight);
+      // Handle binary (MQTT) or string payloads
+      if (msg.data instanceof Uint8Array || msg.data instanceof ArrayBuffer) {
+        var bytes = msg.data instanceof ArrayBuffer ? new Uint8Array(msg.data) : msg.data;
+        try { data = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { return; }
+      } else if (typeof msg.data === "string") {
+        try { data = JSON.parse(msg.data); } catch (e) { return; }
+      } else {
+        data = msg.data;
+      }
 
-  ball.style.left = x + "px";
-  ball.style.top = y + "px";
-});
+      document.getElementById("val-temp").textContent = data.temp !== undefined ? data.temp + " °C" : "—";
+      document.getElementById("val-hum").textContent  = data.hum  !== undefined ? data.hum  + " %"  : "—";
+      document.getElementById("val-emf").textContent  = data.emf  !== undefined ? data.emf  + " raw" : "—";
+    });
 
-function map(value, inMin, inMax, outMin, outMax) {
-  return ((value - inMin) * (outMax - outMin)) / (inMax - inMin) + outMin;
-}
+    // ── Publish vibrate command ───────────────────────────────────────────
+    var vibrateChannel = client.channels.get("vibrate");
+
+    document.getElementById("vibrate-btn").addEventListener("click", function () {
+      vibrateChannel.publish("cmd", "go", function (err) {
+        var btn = document.getElementById("vibrate-btn");
+        if (err) {
+          console.error("Vibrate publish failed:", err);
+        } else {
+          btn.textContent = "Sent! 📳";
+          setTimeout(function () { btn.textContent = "⚡ Vibrate"; }, 1000);
+        }
+      });
+    });
+
+    client.connection.on("connected", function () {
+      document.getElementById("status").textContent = "Connected ✓";
+    });
+    client.connection.on("disconnected", function () {
+      document.getElementById("status").textContent = "Disconnected";
+    });
+  })
+  .catch(function (err) {
+    document.getElementById("status").textContent = "Connection failed: " + err.message;
+  });

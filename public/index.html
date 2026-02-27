@@ -65,6 +65,26 @@
         a:hover {
             text-decoration: underline;
         }
+
+        .nav-btn {
+            display: inline-block;
+            margin-top: 24px;
+            padding: 12px 28px;
+            background: rgba(123, 140, 255, 0.15);
+            border: 1px solid rgba(123, 140, 255, 0.3);
+            border-radius: 10px;
+            color: #7b8cff;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(123, 140, 255, 0.25);
+            transform: translateY(-1px);
+            text-decoration: none;
+        }
     </style>
 </head>
 
@@ -74,6 +94,7 @@
         <p>Scan the QR code to open the receiver on your phone</p>
         <img id="qr-img" alt="QR Code">
         <div class="url" id="url-text"></div>
+        <a href="compass.html" class="nav-btn">🧭 Compass</a>
     </div>
     <script>
         fetch("/qr")
