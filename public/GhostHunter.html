@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1912" />
+    <title>Ghost Hunter</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            width: 1912px;
+            height: 850px;
+            overflow: hidden;
+            background: #0a0a0f;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .layout {
+            display: flex;
+            flex-direction: row;
+            gap: 84px;
+            width: 1912px;
+            height: 850px;
+            padding: 0;
+        }
+
+        .panel {
+            flex-shrink: 0;
+            margin: 16px;
+            background: #12121a;
+            border: 1px solid #2a2a3a;
+            border-radius: 12px;
+        }
+
+        /* Element 1: fixed 432px height */
+        .panel-1 {
+            width: calc((1912px - 84px * 2 - 16px * 6) / 3);
+            height: 432px;
+            align-self: flex-start;
+        }
+
+        /* Element 2: fill container height */
+        .panel-2 {
+            width: calc((1912px - 84px * 2 - 16px * 6) / 3);
+            align-self: stretch;
+            flex-grow: 0;
+            /* fill container: height = 850px - 2*16px margins = 818px */
+            height: calc(850px - 32px);
+        }
+
+        /* Element 3: fixed 432px height */
+        .panel-3 {
+            width: calc((1912px - 84px * 2 - 16px * 6) / 3);
+            height: 432px;
+            align-self: flex-start;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        <div class="panel panel-1">
+            <!-- Panel 1: 432px height -->
+        </div>
+        <div class="panel panel-2">
+            <!-- Panel 2: fills container -->
+        </div>
+        <div class="panel panel-3">
+            <!-- Panel 3: 432px height -->
+        </div>
+    </div>
+</body>
+
+</html>

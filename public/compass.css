@@ -1,452 +1,200 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* ── Reset ───────────────────────────────────────── */
+* { margin:0; padding:0; box-sizing:border-box; }
 
-body {
-  font-family: -apple-system, 'SF Pro Display', system-ui, sans-serif;
-  background: #0a0a14;
-  color: #e0e0e0;
-  height: 100vh;
-  height: 100dvh;
+html, body {
+  width: 1912px;
+  height: 850px;
   overflow: hidden;
+  background: #000;
+  color: #e0e0e0;
+  font-family: 'Courier New', monospace;
   -webkit-user-select: none;
   user-select: none;
 }
 
-/* ── Layout ──────────────────────────────────────────────────────────────── */
+/* ── Layout (fixed row, 1912×850px) ─────────────── */
 .layout {
   display: flex;
-  height: 100vh;
-  height: 100dvh;
-  gap: 3px;
-  padding: 3px;
-  padding-left:   max(3px, env(safe-area-inset-left));
-  padding-right:  max(3px, env(safe-area-inset-right));
-  padding-top:    max(3px, env(safe-area-inset-top));
-  padding-bottom: max(3px, env(safe-area-inset-bottom));
+  flex-direction: row;
+  gap: 84px;
+  width: 1912px;
+  height: 850px;
 }
 
-.panel-left {
-  flex: 3;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 10px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.panel-right {
-  flex: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.panel-top {
-  flex: 1;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.panel-bottom {
-  flex: 1;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* ── Ghost panel (fills left panel) ─────────────────────────────────────── */
-.ghost-panel {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-}
-
-/* Header row */
-.ghost-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 10px 6px;
-  border-bottom: 1px solid rgba(255,255,255,0.07);
+/* ── Panels ──────────────────────────────────────── */
+.panel {
   flex-shrink: 0;
-}
-
-.ghost-header h1 {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.gps-status {
-  font-size: 0.6rem;
-  font-weight: 600;
-  color: #7b8cff;
-  background: rgba(123,140,255,0.1);
-  border: 1px solid rgba(123,140,255,0.2);
-  border-radius: 20px;
-  padding: 2px 8px;
-  white-space: nowrap;
-}
-
-/* ── Ghost list ──────────────────────────────────────────────────────────── */
-.ghost-list {
-  flex: 1;
-  overflow-y: auto;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  -webkit-overflow-scrolling: touch;
-}
-
-.ghost-list::-webkit-scrollbar { width: 3px; }
-.ghost-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
-
-.ghost-card {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.ghost-card:active  { background: rgba(176,110,255,0.15); }
-
-.ghost-card.selected {
-  background: rgba(176,110,255,0.12);
-  border-color: rgba(176,110,255,0.35);
-}
-
-.ghost-card-emoji {
-  font-size: 1.5rem;
-  width: 30px;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-.ghost-card-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.ghost-card-name {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #e0e0e0;
-  line-height: 1.2;
-}
-
-.ghost-card-sub {
-  font-size: 0.65rem;
-  color: #666;
-  margin-top: 1px;
-}
-
-.ghost-card-dist {
-  font-size: 0.65rem;
-  color: #b06eff;
-  font-weight: 600;
-  margin-top: 3px;
-  font-variant-numeric: tabular-nums;
-}
-
-.ghost-card-arrow {
-  font-size: 1rem;
-  color: #444;
-  flex-shrink: 0;
-  transition: color 0.15s;
-}
-
-.ghost-card.selected .ghost-card-arrow { color: #b06eff; }
-
-/* ── Ghost detail / preview ──────────────────────────────────────────────── */
-.ghost-detail {
-  flex-shrink: 0;
-  border-top: 1px solid rgba(255,255,255,0.07);
-  overflow: hidden;
-  max-height: 0;
-  transition: max-height 0.3s ease;
-}
-
-.ghost-detail.visible {
-  max-height: 200px; /* enough for image + meta */
-}
-
-.ghost-preview {
-  width: 100%;
-  height: 90px;
-  object-fit: cover;
-  display: block;
-  background: #111;
-}
-
-.ghost-meta {
-  padding: 5px 10px 7px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.ghost-meta-name {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #e0e0e0;
-}
-
-.ghost-meta-dist {
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #b06eff;
-  font-variant-numeric: tabular-nums;
-}
-
-.ghost-meta-bear {
-  font-size: 0.6rem;
-  color: #555;
-}
-
-/* ── Sensors ─────────────────────────────────────────────────────────────── */
-.sensors {
-  display: flex;
-  gap: 6px;
-  padding: 10px;
-  width: 100%;
-  height: 100%;
-  align-items: stretch;
-}
-
-.sensor {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 8px;
-  padding: 8px 4px;
-}
-
-.sensor-icon  { font-size: 1.3rem; }
-.sensor-label { font-size: 0.6rem; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 1px; }
-.sensor-value { font-size: 0.95rem; font-weight: 700; color: #7b8cff; font-variant-numeric: tabular-nums; }
-
-/* Hint text below EMF value */
-.sensor-hint {
-  font-size: 0.48rem;
-  color: #444;
-  margin-top: 1px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-/* EMF card is tappable */
-.emf-clickable {
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
-}
-.emf-clickable:active {
-  background: rgba(176,110,255,0.15);
-  border-color: rgba(176,110,255,0.3);
-}
-
-/* Vibrate test button (inside top-right sensor panel) */
-.vibrate-btn {
-  display: block;
-  width: calc(100% - 12px);
-  margin: 4px 6px 5px;
-  padding: 5px 0;
-  background: rgba(176,110,255,0.12);
-  border: 1px solid rgba(176,110,255,0.25);
-  border-radius: 6px;
-  color: #b06eff;
-  font-size: 0.6rem;
-  font-weight: 700;
-  cursor: pointer;
-  letter-spacing: 0.04em;
-  flex-shrink: 0;
-  -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s;
-}
-.vibrate-btn:active { background: rgba(176,110,255,0.28); }
-
-/* sensors-view fills the panel-top */
-.sensors-view {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  align-items: stretch;
-  justify-content: center;
-}
-
-/* EMF plot view */
-.emf-plot-view {
-  display: none;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  padding: 6px 8px 6px 6px;
-}
-
-.plot-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-shrink: 0;
-  font-size: 0.6rem;
-  font-weight: 700;
-  color: #b06eff;
-  margin-bottom: 4px;
-}
-
-.plot-close {
-  background: none;
-  border: none;
-  color: #555;
-  font-size: 0.75rem;
-  cursor: pointer;
-  padding: 0 2px;
-  line-height: 1;
-  -webkit-tap-highlight-color: transparent;
-}
-.plot-close:active { color: #e0e0e0; }
-
-#emf-canvas {
-  flex: 1;
-  width: 100%;
-  display: block;
-  border-radius: 4px;
-}
-
-/* ── Compass wrapper ─────────────────────────────────────────────────────── */
-.compass-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.compass {
-  width: 130px;
-  height: 130px;
-  border: 2px solid rgba(255,255,255,0.12);
-  border-radius: 50%;
+  margin: 16px;
   position: relative;
+  overflow: hidden;
+  background: #000;
+  /* width is shared across all three panels equally */
+  width: calc((1912px - 84px * 2 - 16px * 6) / 3);
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255,255,255,0.02);
+  flex-direction: column;
 }
 
-.label {
+/* Panel 1 — fixed 432px height */
+.panel-1 {
+  height: 432px;
+  align-self: flex-start;
+}
+
+/* Panel 2 — fill container */
+.panel-2 {
+  height: calc(850px - 32px);
+  align-self: flex-start;
+}
+
+/* Panel 3 — fixed 432px height */
+.panel-3 {
+  height: 432px;
+  align-self: flex-start;
+}
+
+/* ── Screen 1 – Ghost Preview ────────────────────── */
+.ghost-street-view {
+  position:absolute;
+  inset:16px;              /* respects 16-px padding */
+  width:calc(100% - 32px);
+  height:calc(100% - 32px);
+  object-fit:cover;
+  background:#0a0a0a;
+  border-radius:4px;
+}
+
+/* GPS overlay */
+.overlay-gps {
+  position:absolute;
+  top:24px; left:24px;
+  font-size:.55rem; font-weight:600; color:#7b8cff;
+  background:rgba(0,0,0,.65); border:1px solid rgba(123,140,255,.25);
+  border-radius:20px; padding:3px 9px;
+  font-family:system-ui,sans-serif;
+  z-index:10;
+  pointer-events:none;
+}
+
+/* Ghost list pill overlay at bottom */
+.overlay-list {
+  position:absolute;
+  bottom:24px; left:24px; right:24px;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  max-height:55%;
+  overflow-y:auto;
+  z-index:10;
+}
+.overlay-list::-webkit-scrollbar { display:none; }
+
+/* Current ghost name indicator (bottom of panel 1) */
+.overlay-ghost-name {
   position: absolute;
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: #555;
-}
-.n { top: 6px;    color: #ff5555; }
-.s { bottom: 6px; }
-.e { right: 8px;  }
-.w { left: 8px;   }
-
-/* Red/white north needle */
-.needle {
-  width: 2px;
-  height: 45px;
-  background: linear-gradient(to bottom, #ff3b30 50%, rgba(255,255,255,0.25) 50%);
-  position: absolute;
-  top: 20px;
-  transform-origin: bottom center;
-  z-index: 2;
-}
-
-/* Purple ghost-target needle */
-.ghost-needle {
-  width: 2px;
-  height: 45px;
-  background: linear-gradient(to bottom, #b06eff 50%, rgba(176,110,255,0.18) 50%);
-  position: absolute;
-  top: 20px;
-  transform-origin: bottom center;
-  opacity: 0;
-  transition: opacity 0.4s;
-  z-index: 1;
-  box-shadow: 0 0 6px rgba(176,110,255,0.5);
-}
-
-.center {
-  width: 6px;
-  height: 6px;
-  background: #fff;
-  border-radius: 50%;
-  position: absolute;
-  z-index: 3;
-  box-shadow: 0 0 4px rgba(255,255,255,0.3);
-}
-
-.heading-value {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: #888;
-}
-
-/* Turn instruction below compass */
-.ghost-hint {
-  font-size: 0.62rem;
-  font-weight: 700;
-  color: #b06eff;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  min-height: 1em;
-}
-
-/* ── Start button ────────────────────────────────────────────────────────── */
-#start {
-  padding: 8px 18px;
-  background: rgba(123,140,255,0.15);
-  border: 1px solid rgba(123,140,255,0.3);
+  bottom: 16px; left: 16px; right: 16px;
+  font-family: system-ui, sans-serif;
+  font-size: .75rem; font-weight: 600;
+  color: #e0e0e0;
+  background: rgba(0,0,0,.7);
+  border: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(6px);
   border-radius: 8px;
-  color: #7b8cff;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: background 0.2s;
+  padding: 6px 12px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 10;
 }
-#start:active { background: rgba(123,140,255,0.3); }
 
-/* ── Portrait fallback ───────────────────────────────────────────────────── */
-@media (orientation: portrait) {
-  .layout {
-    flex-direction: column;
-  }
-  .panel-left  { flex: 2; }
-  .panel-right { flex: 3; flex-direction: row; }
-  .panel-top, .panel-bottom { flex: 1; }
-
-  .compass { width: 110px; height: 110px; }
-  .needle, .ghost-needle { height: 38px; top: 17px; }
-
-  .ghost-detail.visible { max-height: 160px; }
-  .ghost-preview { height: 70px; }
+/* ── Screen 2 – Radar + Info ─────────────────────── */
+.center-info {
+  flex-shrink:0;
+  padding:10px 6px 8px;
+  border-bottom:1px solid #111;
 }
+.info-line {
+  display:flex;
+  justify-content:space-between;
+  padding:2px 0;
+}
+.info-label  { font-size:.78rem; color:#ccc; letter-spacing:.05em; }
+.ghost-label { color:#ff3333; }
+.info-val    { font-size:.78rem; color:#ccc; }
+.ghost-val   { color:#39ff87; font-weight:700; }
+
+.radar-wrap {
+  flex:1;
+  position:relative;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#radar-canvas {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+.radar-tap-hint {
+  position:absolute;
+  bottom:8px; left:50%; transform:translateX(-50%);
+  font-size:.55rem; color:rgba(0,200,100,.4);
+  font-family:system-ui,sans-serif;
+  pointer-events:none;
+  white-space:nowrap;
+}
+
+.ghost-hint {
+  flex-shrink:0;
+  font-size:.6rem; color:#b06eff;
+  text-align:center;
+  font-family:system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  padding:6px 4px;
+}
+
+/* ── Screen 3 – Compass ──────────────────────────── */
+.compass-wrap {
+  flex:1;
+  position:relative;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#compass-canvas {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+}
+.compass-tap-hint {
+  position:absolute;
+  bottom:8px; left:50%; transform:translateX(-50%);
+  font-size:.55rem; color:rgba(123,140,255,.45);
+  font-family:system-ui,sans-serif;
+  pointer-events:none;
+  white-space:nowrap;
+  transition:opacity .3s;
+}
+.compass-tap-hint.hidden { opacity:0; }
+
+/* ── Navigation arrows ───────────────────────────── */
+.nav-arrow {
+  position:absolute;
+  top:50%; transform:translateY(-50%);
+  width:36px; height:72px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.8rem;
+  color:rgba(255,255,255,.35);
+  background:rgba(0,0,0,.45);
+  border-radius:4px;
+  cursor:pointer;
+  z-index:20;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  transition:color .15s, background .15s;
+}
+.nav-arrow:active {
+  color:rgba(255,255,255,.85);
+  background:rgba(255,255,255,.12);
+}
+.nav-arrow-left  { left:0; border-radius:0 4px 4px 0; }
+.nav-arrow-right { right:0; border-radius:4px 0 0 4px; }

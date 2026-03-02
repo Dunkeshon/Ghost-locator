@@ -3,103 +3,71 @@
 
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=1912" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#0a0a14" />
+    <meta name="theme-color" content="#000000" />
     <title>Ghost Locator</title>
     <link rel="stylesheet" href="compass.css" />
 </head>
 
-<!-- Source: https://stackoverflow.com/q/17791705 — hides address bar on older Android Chrome -->
+<body>
+    <!-- 3-panel fixed row layout: 1912×850px -->
+    <div class="layout" id="pager">
 
-<body onload="setTimeout(function(){window.scrollTo(0,1)},100)">
-    <div class="layout">
-        <!-- Left panel — ghost hunt -->
-        <div class="panel-left">
-            <div class="ghost-panel">
+        <!-- ── PANEL 1 : Ghost Preview (432px height) ── -->
+        <div class="panel panel-1" id="screen-left">
+            <!-- ghost preview fills the panel -->
+            <img class="ghost-street-view" id="ghost-preview" src="" alt="" />
 
-                <div class="ghost-header">
-                    <h1>👻 Ghost Hunt</h1>
-                    <div id="gps-status" class="gps-status">📍 Getting GPS…</div>
+            <!-- overlay: GPS status top-left -->
+            <div class="overlay-gps" id="gps-status">📍 Getting GPS…</div>
+
+            <!-- ghost name indicator -->
+            <div class="overlay-ghost-name" id="ghost-name-indicator"></div>
+        </div>
+
+        <!-- ── PANEL 2 : Radar + Info (fill container) ── -->
+        <div class="panel panel-2" id="screen-center">
+            <!-- info bar -->
+            <div class="center-info">
+                <div class="info-line">
+                    <span class="info-label ghost-label">Ghost distance</span>
+                    <span class="info-val ghost-val" id="ghost-dist-display">—</span>
                 </div>
-
-                <!-- Scrollable ghost list -->
-                <div class="ghost-list" id="ghost-list"></div>
-
-                <!-- Location preview (shown when ghost is selected) -->
-                <div class="ghost-detail" id="ghost-detail">
-                    <img class="ghost-preview" id="ghost-preview" src="" alt="Location preview" />
-                    <div class="ghost-meta">
-                        <div class="ghost-meta-name" id="ghost-meta-name"></div>
-                        <div class="ghost-meta-dist" id="ghost-meta-dist"></div>
-                        <div class="ghost-meta-bear" id="ghost-meta-bear"></div>
-                    </div>
+                <div class="info-line">
+                    <span class="info-label">Temperature</span>
+                    <span class="info-val" id="temp-value">—</span>
                 </div>
+                <div class="info-line">
+                    <span class="info-label">Humidity</span>
+                    <span class="info-val" id="humidity-value">—</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label">⚡ EMF</span>
+                    <span class="info-val" id="emf-value">—</span>
+                </div>
+            </div>
 
+            <!-- radar — tap to vibrate -->
+            <div class="radar-wrap" id="radar-wrap">
+                <canvas id="radar-canvas"></canvas>
+                <div class="radar-tap-hint">Tap to vibrate</div>
+            </div>
+
+            <!-- ghost direction hint -->
+            <div id="ghost-hint" class="ghost-hint">Select a ghost</div>
+        </div>
+
+        <!-- ── PANEL 3 : Compass (432px height) ── -->
+        <div class="panel panel-3" id="screen-right">
+            <!-- compass canvas — tap to enable -->
+            <div class="compass-wrap" id="compass-wrap">
+                <canvas id="compass-canvas"></canvas>
+                <div class="compass-tap-hint" id="compass-tap-hint">Tap to enable compass</div>
             </div>
         </div>
 
-        <!-- Right column — two stacked panels -->
-        <div class="panel-right">
-            <!-- Top-right panel — sensor data / EMF plot -->
-            <div class="panel-top" id="panel-top">
-
-                <!-- Normal sensor card view -->
-                <div class="sensors-view" id="sensors-view">
-                    <div class="sensors">
-                        <div class="sensor">
-                            <div class="sensor-icon">🌡️</div>
-                            <div class="sensor-label">Temp</div>
-                            <div class="sensor-value" id="temp-value">— °C</div>
-                        </div>
-                        <div class="sensor">
-                            <div class="sensor-icon">💧</div>
-                            <div class="sensor-label">Humidity</div>
-                            <div class="sensor-value" id="humidity-value">— %</div>
-                        </div>
-                        <div class="sensor emf-clickable" id="emf-card">
-                            <div class="sensor-icon">⚡</div>
-                            <div class="sensor-label">EMF</div>
-                            <div class="sensor-value" id="emf-value">— µT</div>
-                            <div class="sensor-hint">tap to plot</div>
-                        </div>
-                    </div>
-                    <!-- Vibrate test button -->
-                    <button id="vibrate-btn" class="vibrate-btn">📳 Vibrate</button>
-                </div>
-
-                <!-- EMF plot view (shown on tap) -->
-                <div class="emf-plot-view" id="emf-plot-view">
-                    <div class="plot-header">
-                        <span>⚡ EMF — µT</span>
-                        <button class="plot-close" id="plot-close">✕</button>
-                    </div>
-                    <canvas id="emf-canvas"></canvas>
-                </div>
-
-            </div>
-
-            <!-- Bottom-right panel — compass -->
-            <div class="panel-bottom">
-                <div class="compass-wrapper">
-                    <button id="start">Enable Compass</button>
-                    <div class="compass">
-                        <div class="label n">N</div>
-                        <div class="label e">E</div>
-                        <div class="label s">S</div>
-                        <div class="label w">W</div>
-                        <!-- Ghost target needle (purple) -->
-                        <div class="ghost-needle" id="ghost-needle"></div>
-                        <!-- Magnetic north needle (red/white) -->
-                        <div class="needle" id="needle"></div>
-                        <div class="center"></div>
-                    </div>
-                    <div id="value" class="heading-value">Heading: —</div>
-                    <div id="ghost-hint" class="ghost-hint">Select a ghost →</div>
-                </div>
-            </div>
-        </div>
     </div>
 
     <script src="https://cdn.ably.com/lib/ably.min-2.js"></script>

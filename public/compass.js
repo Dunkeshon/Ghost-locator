@@ -1,47 +1,91 @@
 // ─── Ghost Locations ──────────────────────────────────────────────────────────
-// Add more ghosts here following the same structure
 const GHOSTS = [
   {
-    id: 1,
-    name: "Ghost #1",
-    subtitle: "Campus West",
-    lat: 46.0113267,
-    lng: 8.9587053,
-    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=300&panoid=yS095__gcWFub9XVN9h5Lw&yaw=231.76&pitch=-3.85",
+    id: 1, name: "Ghost #1", subtitle: "Loc. 46.0070, 8.9417",
+    lat: 46.0069733, lng: 8.9416655,
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=C876M04a0ocL9PD1kC7obg&yaw=6.33&pitch=23.28",
     emoji: "👻"
   },
   {
-    id: 2,
-    name: "Ghost #2",
-    subtitle: "Campus East",
-    lat: 46.0122124,
-    lng: 8.9641131,
-    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=300&panoid=-QV1Uj7p2rn9m_aFXoy6cw&yaw=314.86&pitch=11.34",
+    id: 2, name: "Ghost #2", subtitle: "Loc. 46.0060, 8.9622",
+    lat: 46.0059688, lng: 8.9621567,
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=EEemGWDN4jnh66SYy3RPtQ&yaw=168.82&pitch=0",
+    emoji: "👻"
+  },
+  {
+    id: 3, name: "Ghost #3", subtitle: "Loc. 46.0035, 8.9532",
+    lat: 46.0035446, lng: 8.9531922,
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=pbKP7orCwXQjdpk4cE57XA&yaw=114.02&pitch=10.80",
+    emoji: "👻"
+  },
+  {
+    id: 4, name: "Ghost #4", subtitle: "Lugano",
+    lat: 46.0072439, lng: 8.9569184,
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=GBseE__rWjpYAsvOirv2Yg&yaw=60.87&pitch=11.73",
+    emoji: "👻"
+  },
+  {
+    id: 5, name: "Ghost #5", subtitle: "MANOR Lugano A",
+    lat: 46.0053068, lng: 8.9507561,
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=MENV8Va9cWJ0Ky1qcApbWg&yaw=91.50&pitch=30.36",
+    emoji: "👻"
+  },
+  {
+    id: 6, name: "Ghost #6", subtitle: "MANOR Lugano B",
+    lat: 46.005871, lng: 8.9507157,
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=b8nkygchB692WVfsDJxaDg&yaw=27.81&pitch=21.06",
+    emoji: "👻"
+  },
+  {
+    id: 7, name: "Ghost #7", subtitle: "Loc. 45.9911, 8.9491",
+    lat: 45.9910583, lng: 8.9491009,
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=glcYjfi_YOEhVGnz1wA6-Q&yaw=227.69&pitch=4.03",
+    emoji: "👻"
+  },
+  {
+    id: 8, name: "Ghost #8", subtitle: "Loc. 46.0008, 8.9498",
+    lat: 46.0008077, lng: 8.9497536,
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=MQkGJ4JfSJMOfrxChw3L5g&yaw=81.62&pitch=-4.83",
+    emoji: "👻"
+  },
+  {
+    id: 9, name: "Ghost #9", subtitle: "Loc. 46.0015, 8.9499",
+    lat: 46.0015176, lng: 8.9499249,
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=s-EOf1nOnyEjfN5p9cEcSg&yaw=128.85&pitch=15.01",
+    emoji: "👻"
+  },
+  {
+    id: 10, name: "Ghost #10", subtitle: "Loc. 46.0115, 8.9550",
+    lat: 46.0115374, lng: 8.9549663,
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=2ELPizgumNk6EbUdo6jYvw&yaw=336.39&pitch=17.18",
+    emoji: "👻"
+  },
+  {
+    id: 11, name: "Ghost #11", subtitle: "Saceba, Morbio Inferiore",
+    lat: 45.8550783, lng: 9.012394,
+    preview: "https://lh3.googleusercontent.com/gpms-cs-s/AFfmt2YbJ9ClQ3dCbRo8FOvFRn4kiBJHg7_ZycefX1Z_RI6aJkUAbAXb8AtY95ea8bxLAXo054ESWhT7960JAC0PJV4YH8GQMyMgX2QCFGwikEWKWWsN3qCvHpcX-2iGNyR4ImB4_qHEvg=w600-h400-k-no-pi-3.92-ya30.94-ro0-fo100",
     emoji: "👻"
   }
 ];
 
 // ─── DOM refs ─────────────────────────────────────────────────────────────────
-const needle          = document.getElementById("needle");
-const ghostNeedle     = document.getElementById("ghost-needle");
-const headingDisplay  = document.getElementById("value");
-const btn             = document.getElementById("start");
-const ghostListEl     = document.getElementById("ghost-list");
-const ghostDetailEl   = document.getElementById("ghost-detail");
-const ghostPreviewImg = document.getElementById("ghost-preview");
-const ghostMetaName   = document.getElementById("ghost-meta-name");
-const ghostMetaDist   = document.getElementById("ghost-meta-dist");
-const ghostMetaBear   = document.getElementById("ghost-meta-bear");
-const ghostHint       = document.getElementById("ghost-hint");
-const gpsStatus       = document.getElementById("gps-status");
-// EMF
-const emfValueEl      = document.getElementById("emf-value");
-const emfCard         = document.getElementById("emf-card");
-const sensorsViewEl   = document.getElementById("sensors-view");
-const emfPlotViewEl   = document.getElementById("emf-plot-view");
-const plotCloseBtn    = document.getElementById("plot-close");
-const emfCanvas       = document.getElementById("emf-canvas");
-const emfCtx          = emfCanvas ? emfCanvas.getContext("2d") : null;
+const compassCanvas    = document.getElementById("compass-canvas");
+const compassCtx       = compassCanvas.getContext("2d");
+const radarCanvas      = document.getElementById("radar-canvas");
+const radarCtx         = radarCanvas.getContext("2d");
+const pager            = document.getElementById("pager");
+const screenLeft       = document.getElementById("screen-left");
+const screenCenter     = document.getElementById("screen-center");
+const screenRight      = document.getElementById("screen-right");
+const gpsStatus        = document.getElementById("gps-status");
+const ghostListEl      = document.getElementById("ghost-list");
+const ghostPreviewImg  = document.getElementById("ghost-preview");
+const ghostHint        = document.getElementById("ghost-hint");
+const ghostDistDisplay = document.getElementById("ghost-dist-display");
+const emfValueEl       = document.getElementById("emf-value");
+const compassWrap      = document.getElementById("compass-wrap");
+const compassTapHint   = document.getElementById("compass-tap-hint");
+const radarWrap        = document.getElementById("radar-wrap");
 
 // ─── State ────────────────────────────────────────────────────────────────────
 let smoothHeading    = null;
@@ -49,381 +93,385 @@ let smoothGhostAngle = null;
 let userLat          = null;
 let userLng          = null;
 let selectedGhost    = null;
+let sweepAngle       = 0;
+let compassActive    = false;
 
-// EMF history (rolling buffer)
-const EMF_MAX_SAMPLES = 100;
-const emfHistory      = [];
-let   plotVisible     = false;
+// ─── Nav arrows removed (all panels visible simultaneously in fixed layout) ───
 
 // ─── Math helpers ─────────────────────────────────────────────────────────────
-
 function smoothAngle(prev, next, factor) {
   const delta = ((next - prev + 540) % 360) - 180;
   return (prev + delta * factor + 360) % 360;
 }
-
-function getHeading(event) {
-  if (event.webkitCompassHeading !== undefined && event.webkitCompassAccuracy !== -1) {
-    return event.webkitCompassHeading;
-  }
-  if (event.alpha != null) return (360 - event.alpha) % 360;
+function getHeading(e) {
+  if (e.webkitCompassHeading !== undefined && e.webkitCompassAccuracy !== -1) return e.webkitCompassHeading;
+  if (e.alpha != null) return (360 - e.alpha) % 360;
   return null;
 }
-
 function haversine(lat1, lng1, lat2, lng2) {
-  const R = 6371000;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLng = (lng2 - lng1) * Math.PI / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-    Math.sin(dLng / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const R = 6371000, dLat = (lat2-lat1)*Math.PI/180, dLng = (lng2-lng1)*Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
 }
-
 function bearing(lat1, lng1, lat2, lng2) {
-  const dLng  = (lng2 - lng1) * Math.PI / 180;
-  const lat1R = lat1 * Math.PI / 180;
-  const lat2R = lat2 * Math.PI / 180;
-  const y = Math.sin(dLng) * Math.cos(lat2R);
-  const x = Math.cos(lat1R) * Math.sin(lat2R) -
-            Math.sin(lat1R) * Math.cos(lat2R) * Math.cos(dLng);
-  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  const dLng = (lng2-lng1)*Math.PI/180, lat1R = lat1*Math.PI/180, lat2R = lat2*Math.PI/180;
+  return (Math.atan2(Math.sin(dLng)*Math.cos(lat2R), Math.cos(lat1R)*Math.sin(lat2R)-Math.sin(lat1R)*Math.cos(lat2R)*Math.cos(dLng))*180/Math.PI+360)%360;
 }
+function formatDist(m) { return m < 1000 ? `${Math.round(m)} m` : `${(m/1000).toFixed(2)} km`; }
 
-function formatDist(m) {
-  return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(2)} km`;
-}
+// ─── Canvas: Compass rose ─────────────────────────────────────────────────────
+function drawCompass() {
+  const W = compassCanvas.width  = compassCanvas.offsetWidth;
+  const H = compassCanvas.height = compassCanvas.offsetHeight;
+  const cx = W/2, cy = H/2, R = Math.min(W,H)/2 - 6;
+  compassCtx.clearRect(0, 0, W, H);
+  compassCtx.fillStyle = "#000";
+  compassCtx.fillRect(0, 0, W, H);
 
-// ─── EMF / Magnetometer ───────────────────────────────────────────────────────
+  const hdgRad = (smoothHeading || 0) * Math.PI / 180;
 
-function recordEMF(uT) {
-  emfHistory.push(uT);
-  if (emfHistory.length > EMF_MAX_SAMPLES) emfHistory.shift();
-  emfValueEl.textContent = uT.toFixed(1) + " µT";
-  if (plotVisible) drawEMFPlot();
-}
+  // Rotating ring
+  compassCtx.save();
+  compassCtx.translate(cx, cy);
+  compassCtx.rotate(-hdgRad);
 
-function drawEMFPlot() {
-  if (!emfCtx || emfHistory.length < 2) return;
+  // Outer ring
+  compassCtx.strokeStyle = "rgba(255,255,255,.25)";
+  compassCtx.lineWidth = 1.5;
+  compassCtx.beginPath(); compassCtx.arc(0, 0, R, 0, Math.PI*2); compassCtx.stroke();
 
-  // Match canvas pixel size to its CSS size
-  const W = emfCanvas.width  = emfCanvas.offsetWidth;
-  const H = emfCanvas.height = emfCanvas.offsetHeight;
-
-  const pad = { t: 10, r: 6, b: 18, l: 34 };
-  const cw  = W - pad.l - pad.r;
-  const ch  = H - pad.t - pad.b;
-
-  emfCtx.clearRect(0, 0, W, H);
-
-  // Compute Y range with a little margin
-  const lo_raw = Math.min(...emfHistory);
-  const hi_raw = Math.max(...emfHistory);
-  const range  = hi_raw - lo_raw || 1;
-  const lo     = lo_raw - range * 0.08;
-  const hi     = hi_raw + range * 0.12;
-
-  // ── Grid lines + Y labels ──
-  const gridCount = 4;
-  emfCtx.strokeStyle = "rgba(255,255,255,0.07)";
-  emfCtx.lineWidth   = 1;
-  emfCtx.font        = "9px system-ui";
-  emfCtx.fillStyle   = "rgba(255,255,255,0.3)";
-  emfCtx.textAlign   = "right";
-
-  for (let i = 0; i <= gridCount; i++) {
-    const gy  = pad.t + (ch / gridCount) * i;
-    const val = hi - (hi - lo) * (i / gridCount);
-    emfCtx.beginPath();
-    emfCtx.moveTo(pad.l, gy);
-    emfCtx.lineTo(pad.l + cw, gy);
-    emfCtx.stroke();
-    emfCtx.fillText(val.toFixed(0), pad.l - 3, gy + 3);
+  // Tick marks + numbers
+  for (let a = 0; a < 360; a += 5) {
+    const rad = (a - 90) * Math.PI / 180;
+    const cos = Math.cos(rad), sin = Math.sin(rad);
+    const major = a % 30 === 0, mid = a % 10 === 0;
+    const tickLen = major ? 11 : mid ? 7 : 4;
+    compassCtx.strokeStyle = major ? "rgba(255,255,255,.85)" : mid ? "rgba(255,255,255,.5)" : "rgba(255,255,255,.25)";
+    compassCtx.lineWidth = major ? 1.5 : 1;
+    compassCtx.beginPath();
+    compassCtx.moveTo((R - tickLen) * cos, (R - tickLen) * sin);
+    compassCtx.lineTo(R * cos, R * sin);
+    compassCtx.stroke();
+    if (major) {
+      compassCtx.save();
+      compassCtx.translate((R - 22) * cos, (R - 22) * sin);
+      compassCtx.rotate(rad + Math.PI/2);
+      compassCtx.fillStyle = "rgba(255,255,255,.75)";
+      compassCtx.font = `${Math.max(9, R * 0.09)}px system-ui`;
+      compassCtx.textAlign = "center"; compassCtx.textBaseline = "middle";
+      compassCtx.fillText(a, 0, 0);
+      compassCtx.restore();
+    }
   }
 
-  // ── X axis label ──
-  emfCtx.fillStyle  = "rgba(255,255,255,0.2)";
-  emfCtx.textAlign  = "left";
-  emfCtx.font       = "8px system-ui";
-  emfCtx.fillText("0", pad.l, H - 3);
-  emfCtx.textAlign  = "right";
-  emfCtx.fillText(`${emfHistory.length} samples`, pad.l + cw, H - 3);
-
-  // ── Line + fill ──
-  const toX = (i) => pad.l + (i / (EMF_MAX_SAMPLES - 1)) * cw;
-  const toY = (v) => pad.t + ch - ((v - lo) / (hi - lo)) * ch;
-
-  // Gradient stroke
-  const grad = emfCtx.createLinearGradient(pad.l, 0, pad.l + cw, 0);
-  grad.addColorStop(0, "rgba(176,110,255,0.4)");
-  grad.addColorStop(1, "#b06eff");
-
-  emfCtx.beginPath();
-  emfHistory.forEach((v, i) => {
-    // Plot from the right end of the buffer space
-    const startIdx = EMF_MAX_SAMPLES - emfHistory.length;
-    const xi = toX(startIdx + i);
-    const yi = toY(v);
-    i === 0 ? emfCtx.moveTo(xi, yi) : emfCtx.lineTo(xi, yi);
+  // Cardinal labels: N E S O (Italian: Ovest)
+  [["N",0,"#ff3333"],["E",90,"#eee"],["S",180,"#eee"],["O",270,"#eee"]].forEach(([lbl, deg, col]) => {
+    const rad = (deg - 90) * Math.PI / 180;
+    const cos = Math.cos(rad), sin = Math.sin(rad);
+    compassCtx.save();
+    compassCtx.translate((R - 38) * cos, (R - 38) * sin);
+    compassCtx.rotate(rad + Math.PI/2);
+    compassCtx.fillStyle = col;
+    compassCtx.font = `bold ${Math.max(11, R * 0.12)}px system-ui`;
+    compassCtx.textAlign = "center"; compassCtx.textBaseline = "middle";
+    compassCtx.fillText(lbl, 0, 0);
+    compassCtx.restore();
   });
-  emfCtx.strokeStyle = grad;
-  emfCtx.lineWidth   = 1.5;
-  emfCtx.lineJoin    = "round";
-  emfCtx.stroke();
 
-  // Fill under line
-  const lastX = toX(EMF_MAX_SAMPLES - 1);
-  const firstX = toX(EMF_MAX_SAMPLES - emfHistory.length);
-  emfCtx.lineTo(lastX, pad.t + ch);
-  emfCtx.lineTo(firstX, pad.t + ch);
-  emfCtx.closePath();
-  emfCtx.fillStyle = "rgba(176,110,255,0.07)";
-  emfCtx.fill();
+  compassCtx.restore(); // end heading rotation
 
-  // ── Current value badge ──
-  const last = emfHistory[emfHistory.length - 1];
-  emfCtx.fillStyle = "#b06eff";
-  emfCtx.font      = "bold 9px system-ui";
-  emfCtx.textAlign = "right";
-  emfCtx.fillText(last.toFixed(1) + " µT", W - pad.r, pad.t + 9);
+  // Fixed top indicator (red triangle)
+  compassCtx.fillStyle = "#ff3333";
+  compassCtx.beginPath();
+  compassCtx.moveTo(cx, cy - R + 2);
+  compassCtx.lineTo(cx - 5, cy - R + 14);
+  compassCtx.lineTo(cx + 5, cy - R + 14);
+  compassCtx.closePath(); compassCtx.fill();
+
+  // Ghost direction line (purple, fixed)
+  if (selectedGhost && userLat !== null) {
+    const ghostBear = bearing(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
+    const relRad = (ghostBear - (smoothHeading||0) - 90) * Math.PI / 180;
+    const lineR = R * 0.62;
+    compassCtx.strokeStyle = "#b06eff";
+    compassCtx.lineWidth = 2;
+    compassCtx.beginPath();
+    compassCtx.moveTo(cx, cy);
+    compassCtx.lineTo(cx + lineR * Math.cos(relRad), cy + lineR * Math.sin(relRad));
+    compassCtx.stroke();
+    compassCtx.fillStyle = "#b06eff";
+    compassCtx.beginPath();
+    compassCtx.arc(cx + lineR * Math.cos(relRad), cy + lineR * Math.sin(relRad), 4, 0, Math.PI*2);
+    compassCtx.fill();
+  }
+
+  // Centre crosshair
+  const cr = R * 0.14;
+  compassCtx.strokeStyle = "rgba(255,255,255,.4)"; compassCtx.lineWidth = 1;
+  compassCtx.beginPath();
+  compassCtx.moveTo(cx - cr, cy); compassCtx.lineTo(cx + cr, cy);
+  compassCtx.moveTo(cx, cy - cr); compassCtx.lineTo(cx, cy + cr);
+  compassCtx.stroke();
+  compassCtx.fillStyle = "rgba(60,60,60,.9)";
+  compassCtx.beginPath(); compassCtx.arc(cx, cy, cr * 0.55, 0, Math.PI*2); compassCtx.fill();
 }
 
-// Toggle between sensor cards and EMF plot
-emfCard.addEventListener("click", () => {
-  plotVisible = true;
-  sensorsViewEl.style.display    = "none";
-  emfPlotViewEl.style.display    = "flex";
-  drawEMFPlot();
+// ─── Canvas: Radar ────────────────────────────────────────────────────────────
+function drawRadar() {
+  const W = radarCanvas.width  = radarCanvas.offsetWidth;
+  const H = radarCanvas.height = radarCanvas.offsetHeight;
+  const cx = W/2, cy = H/2, R = Math.min(W,H)/2 - 10;
+
+  radarCtx.clearRect(0, 0, W, H);
+  radarCtx.fillStyle = "#000a05"; radarCtx.fillRect(0, 0, W, H);
+
+  // Grid circles
+  radarCtx.strokeStyle = "rgba(0,140,70,.45)"; radarCtx.lineWidth = 1;
+  for (let i = 1; i <= 4; i++) {
+    radarCtx.beginPath(); radarCtx.arc(cx, cy, R * i/4, 0, Math.PI*2); radarCtx.stroke();
+  }
+  // Grid radials
+  for (let a = 0; a < 360; a += 30) {
+    const rad = (a - 90) * Math.PI / 180;
+    radarCtx.beginPath();
+    radarCtx.moveTo(cx, cy);
+    radarCtx.lineTo(cx + R * Math.cos(rad), cy + R * Math.sin(rad));
+    radarCtx.stroke();
+  }
+  // Outer rim
+  radarCtx.strokeStyle = "rgba(0,200,100,.75)"; radarCtx.lineWidth = 1.5;
+  radarCtx.beginPath(); radarCtx.arc(cx, cy, R, 0, Math.PI*2); radarCtx.stroke();
+
+  // Degree ticks on rim
+  for (let a = 0; a < 360; a += 10) {
+    const rad = (a - 90) * Math.PI / 180;
+    const cos = Math.cos(rad), sin = Math.sin(rad);
+    const tl = a % 30 === 0 ? 9 : 5;
+    radarCtx.strokeStyle = "rgba(0,200,100,.6)"; radarCtx.lineWidth = 1;
+    radarCtx.beginPath();
+    radarCtx.moveTo((R - tl) * cos + cx, (R - tl) * sin + cy);
+    radarCtx.lineTo(R * cos + cx, R * sin + cy);
+    radarCtx.stroke();
+    if (a % 30 === 0) {
+      radarCtx.fillStyle = "rgba(0,200,100,.55)";
+      radarCtx.font = `${Math.max(8, R * 0.065)}px monospace`;
+      radarCtx.textAlign = "center"; radarCtx.textBaseline = "middle";
+      radarCtx.fillText(a, (R - 18) * cos + cx, (R - 18) * sin + cy);
+    }
+  }
+
+  // Sweep trail
+  const sweepRad = (sweepAngle - 90) * Math.PI / 180;
+  const trailRad = 70 * Math.PI / 180;
+  radarCtx.save();
+  radarCtx.beginPath();
+  radarCtx.moveTo(cx, cy);
+  radarCtx.arc(cx, cy, R - 2, sweepRad - trailRad, sweepRad);
+  radarCtx.closePath();
+  const g = radarCtx.createLinearGradient(
+    cx + R * Math.cos(sweepRad - trailRad), cy + R * Math.sin(sweepRad - trailRad),
+    cx + R * Math.cos(sweepRad),            cy + R * Math.sin(sweepRad)
+  );
+  g.addColorStop(0, "rgba(0,255,100,0)");
+  g.addColorStop(1, "rgba(0,255,100,.28)");
+  radarCtx.fillStyle = g; radarCtx.fill(); radarCtx.restore();
+
+  // Leading edge line
+  radarCtx.strokeStyle = "rgba(50,255,140,.9)"; radarCtx.lineWidth = 2;
+  radarCtx.beginPath();
+  radarCtx.moveTo(cx, cy);
+  radarCtx.lineTo(cx + R * Math.cos(sweepRad), cy + R * Math.sin(sweepRad));
+  radarCtx.stroke();
+
+  // Ghost blip
+  if (selectedGhost && userLat !== null) {
+    const dist = haversine(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
+    const bear = bearing(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
+    const maxRange = Math.max(dist * 1.4, 500);
+    const pr = (dist / maxRange) * (R - 15);
+    const relRad = (bear - (smoothHeading||0) - 90) * Math.PI / 180;
+    const bx = cx + pr * Math.cos(relRad), by = cy + pr * Math.sin(relRad);
+    const glow = radarCtx.createRadialGradient(bx, by, 0, bx, by, 10);
+    glow.addColorStop(0, "rgba(255,255,255,.9)");
+    glow.addColorStop(1, "rgba(255,255,255,0)");
+    radarCtx.fillStyle = glow;
+    radarCtx.beginPath(); radarCtx.arc(bx, by, 10, 0, Math.PI*2); radarCtx.fill();
+    radarCtx.fillStyle = "#fff";
+    radarCtx.beginPath(); radarCtx.arc(bx, by, 3, 0, Math.PI*2); radarCtx.fill();
+  }
+
+  // User dot (centre, red)
+  radarCtx.fillStyle = "#ff3333";
+  radarCtx.beginPath(); radarCtx.arc(cx, cy, 4, 0, Math.PI*2); radarCtx.fill();
+
+  sweepAngle = (sweepAngle + 1.2) % 360;
+}
+
+// ─── Render loop ──────────────────────────────────────────────────────────────
+function renderLoop() { drawCompass(); drawRadar(); requestAnimationFrame(renderLoop); }
+renderLoop();
+
+// ─── Ghost keyboard navigation ────────────────────────────────────────────────
+let currentGhostIndex = 0;
+
+function buildGhostList() { /* ghost list UI removed — navigation via ← → keys */ }
+
+function navigateGhost(delta) {
+  currentGhostIndex = (currentGhostIndex + delta + GHOSTS.length) % GHOSTS.length;
+  selectGhost(GHOSTS[currentGhostIndex]);
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft")  navigateGhost(-1);
+  if (e.key === "ArrowRight") navigateGhost(+1);
 });
 
-plotCloseBtn.addEventListener("click", (e) => {
-  e.stopPropagation();
-  plotVisible = false;
-  emfPlotViewEl.style.display = "none";
-  sensorsViewEl.style.display = "";
-});
-
-// Initialise phone magnetometer via Web Sensor API
-function initMagnetometer() {
-  if (typeof Magnetometer === "undefined") {
-    emfValueEl.textContent = "N/A";
-    console.warn("Magnetometer API not available on this device/browser.");
-    return;
-  }
-
-  const startSensor = () => {
-    const sensor = new Magnetometer({ frequency: 10 });
-
-    sensor.addEventListener("reading", () => {
-      const { x, y, z } = sensor;
-      const magnitude = Math.sqrt(x * x + y * y + z * z); // µT
-      recordEMF(magnitude);
-    });
-
-    sensor.addEventListener("error", (e) => {
-      console.warn("Magnetometer error:", e.error.name, e.error.message);
-      emfValueEl.textContent = "err";
-    });
-
-    sensor.start();
-  };
-
-  // Request permission if the Permissions API is available
-  if (navigator.permissions) {
-    navigator.permissions.query({ name: "magnetometer" })
-      .then(result => {
-        if (result.state !== "denied") startSensor();
-        else emfValueEl.textContent = "denied";
-      })
-      .catch(() => startSensor()); // query not supported, just try
-  } else {
-    startSensor();
-  }
-}
-
-// ─── Ghost list UI ────────────────────────────────────────────────────────────
-
-function buildGhostList() {
-  GHOSTS.forEach(ghost => {
-    const card = document.createElement("div");
-    card.className = "ghost-card";
-    card.dataset.id = ghost.id;
-    card.innerHTML = `
-      <div class="ghost-card-emoji">${ghost.emoji}</div>
-      <div class="ghost-card-info">
-        <div class="ghost-card-name">${ghost.name}</div>
-        <div class="ghost-card-sub">${ghost.subtitle}</div>
-        <div class="ghost-card-dist" id="dist-${ghost.id}">— m</div>
-      </div>
-      <div class="ghost-card-arrow">›</div>
-    `;
-    card.addEventListener("click", () => selectGhost(ghost));
-    ghostListEl.appendChild(card);
-  });
-}
-
-function updateCardDistances() {
-  if (userLat === null) return;
-  GHOSTS.forEach(ghost => {
-    const el = document.getElementById(`dist-${ghost.id}`);
-    if (el) el.textContent = formatDist(haversine(userLat, userLng, ghost.lat, ghost.lng));
-  });
-}
+function updateCardDistances() { /* no cards to update */ }
 
 function selectGhost(ghost) {
   selectedGhost = ghost;
-  document.querySelectorAll(".ghost-card").forEach(c => c.classList.remove("selected"));
-  const card = document.querySelector(`.ghost-card[data-id="${ghost.id}"]`);
-  if (card) card.classList.add("selected");
-
   ghostPreviewImg.src = ghost.preview;
-  ghostPreviewImg.style.display = "block";
-  ghostMetaName.textContent = `${ghost.name} — ${ghost.subtitle}`;
-  ghostDetailEl.classList.add("visible");
-  ghostNeedle.style.opacity = "1";
+  const nameEl = document.getElementById("ghost-name-indicator");
+  if (nameEl) nameEl.textContent = `${ghost.emoji} ${ghost.name} · ${ghost.subtitle} (${currentGhostIndex + 1}/${GHOSTS.length})`;
   updateGhostDisplay();
 }
 
-// ─── Ghost compass logic ──────────────────────────────────────────────────────
-
 function updateGhostDisplay() {
   if (!selectedGhost) return;
-
   if (userLat === null) {
-    ghostMetaDist.textContent = "Waiting for GPS…";
-    ghostMetaBear.textContent = "";
-    ghostHint.textContent     = "No GPS signal";
+    ghostDistDisplay.textContent = "—";
+    ghostHint.textContent = "No GPS";
     return;
   }
-
   const dist = haversine(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
   const bear = bearing(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
-
-  ghostMetaDist.textContent = formatDist(dist) + " away";
-  ghostMetaBear.textContent = `Bearing ${bear.toFixed(1)}°`;
-
-  if (smoothGhostAngle === null) smoothGhostAngle = bear;
-  smoothGhostAngle = smoothAngle(smoothGhostAngle, bear, 0.12);
-  ghostNeedle.style.transform = `rotate(${smoothGhostAngle}deg)`;
-
+  ghostDistDisplay.textContent = formatDist(dist);
   if (smoothHeading !== null) {
     let diff = (bear - smoothHeading + 360) % 360;
     if (diff > 180) diff -= 360;
-    const dir = diff > 0 ? "RIGHT ›" : "‹ LEFT";
-    ghostHint.textContent = `${formatDist(dist)}  ·  ${Math.abs(diff).toFixed(0)}° ${dir}`;
+    ghostHint.textContent = `${formatDist(dist)} · ${Math.abs(diff).toFixed(0)}° ${diff > 0 ? "RIGHT ›" : "‹ LEFT"}`;
   } else {
     ghostHint.textContent = formatDist(dist);
   }
 }
 
-// ─── Compass ─────────────────────────────────────────────────────────────────
+// ─── Compass tap: enable compass / toggle fullscreen ──────────────────────────
+compassWrap.addEventListener("click", async () => {
+  if (!compassActive) {
+    // First tap — enable compass
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      const p = await DeviceOrientationEvent.requestPermission();
+      if (p !== "granted") return;
+    }
+    window.addEventListener("deviceorientation", onOrientation, true);
+    compassActive = true;
+    compassTapHint.textContent = "Tap to toggle fullscreen";
+    // Enter fullscreen on first activation
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else if (document.documentElement.webkitRequestFullscreen) {
+      document.documentElement.webkitRequestFullscreen();
+    }
+  } else {
+    // Subsequent taps — toggle fullscreen (Android behaviour)
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (document.documentElement.webkitRequestFullscreen) {
+        document.documentElement.webkitRequestFullscreen();
+      }
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    }
+  }
+});
 
-function onOrientation(event) {
-  const heading = getHeading(event);
-  if (heading == null) return;
-
-  if (smoothHeading == null) smoothHeading = heading;
-  smoothHeading = smoothAngle(smoothHeading, heading, 0.12);
-
-  needle.style.transform     = `rotate(${smoothHeading}deg)`;
-  headingDisplay.textContent = `Heading: ${smoothHeading.toFixed(1)}°`;
-
+// ─── DeviceOrientation ────────────────────────────────────────────────────────
+function onOrientation(e) {
+  const h = getHeading(e); if (h == null) return;
+  if (smoothHeading == null) smoothHeading = h;
+  smoothHeading = smoothAngle(smoothHeading, h, 0.12);
   updateGhostDisplay();
 }
 
-async function startCompass() {
-  // Request true fullscreen on Android Chrome (requires a user gesture)
-  if (document.documentElement.requestFullscreen) {
-    document.documentElement.requestFullscreen().catch(() => {});
-  } else if (document.documentElement.webkitRequestFullscreen) {
-    document.documentElement.webkitRequestFullscreen();
-  }
+// ─── Radar tap: vibrate command ───────────────────────────────────────────────
+// The actual Ably publish is wired up inside the Ably block below.
+// We expose a callback so the radar tap can trigger it.
+let vibratePublish = null;
 
-  if (
-    typeof DeviceOrientationEvent !== "undefined" &&
-    typeof DeviceOrientationEvent.requestPermission === "function"
-  ) {
-    const perm = await DeviceOrientationEvent.requestPermission();
-    if (perm !== "granted") return;
-  }
-  window.addEventListener("deviceorientation", onOrientation, true);
-  btn.style.display = "none";
-}
+radarWrap.addEventListener("click", () => {
+  if (vibratePublish) vibratePublish();
+});
 
-btn.addEventListener("click", startCompass);
-
-// ─── GPS (phone hardware via Geolocation API) ─────────────────────────────────
-
+// ─── GPS ──────────────────────────────────────────────────────────────────────
 function initGPS() {
-  if (!navigator.geolocation) {
-    gpsStatus.textContent = "❌ GPS unavailable";
-    return;
-  }
-  gpsStatus.textContent = "📡 Acquiring GPS…";
+  if (!navigator.geolocation) { gpsStatus.textContent = "❌ GPS unavailable"; return; }
+  gpsStatus.textContent = "📡 Acquiring…";
   navigator.geolocation.watchPosition(
     pos => {
-      userLat = pos.coords.latitude;
-      userLng = pos.coords.longitude;
+      userLat = pos.coords.latitude; userLng = pos.coords.longitude;
       gpsStatus.textContent = `📍 ±${Math.round(pos.coords.accuracy)} m`;
-      updateCardDistances();
-      updateGhostDisplay();
+      updateCardDistances(); updateGhostDisplay();
     },
-    err => {
-      gpsStatus.textContent = "❌ GPS denied";
-      console.warn("GPS error:", err.message);
-    },
+    err => { gpsStatus.textContent = "❌ GPS denied"; },
     { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
   );
 }
 
-// ─── Init ─────────────────────────────────────────────────────────────────────
-buildGhostList();
-initGPS();
-initMagnetometer();
+// ─── Phone Magnetometer (EMF) ─────────────────────────────────────────────────
+function recordEMF(val) { emfValueEl.textContent = typeof val === "number" ? val.toFixed(1) + " µT" : val + " raw"; }
 
-// ─── Ably: live sensor data from Arduino + vibrate command ────────────────────
+function initMagnetometer() {
+  if (typeof Magnetometer === "undefined") { emfValueEl.textContent = "N/A"; return; }
+  const start = () => {
+    const s = new Magnetometer({ frequency: 10 });
+    s.addEventListener("reading", () => recordEMF(Math.sqrt(s.x**2 + s.y**2 + s.z**2)));
+    s.addEventListener("error", () => { emfValueEl.textContent = "err"; });
+    s.start();
+  };
+  navigator.permissions ? navigator.permissions.query({ name:"magnetometer" }).then(r => { if (r.state !== "denied") start(); else emfValueEl.textContent="denied"; }).catch(start) : start();
+}
+
+// ─── Ably: sensor data ────────────────────────────────────────────────────────
 (function () {
-  const tempEl     = document.getElementById("temp-value");
-  const humEl      = document.getElementById("humidity-value");
-  const vibrateBtn = document.getElementById("vibrate-btn");
+  const tempEl = document.getElementById("temp-value");
+  const humEl  = document.getElementById("humidity-value");
+  fetch("/api/token").then(r => r.json()).then(tr => {
+    const ablyClient = new Ably.Realtime({ authCallback: (p, cb) => cb(null, tr) });
+    const motionCh   = ablyClient.channels.get("motion");
+    motionCh.subscribe(msg => {
+      let data;
+      if (msg.data instanceof Uint8Array || msg.data instanceof ArrayBuffer) {
+        try { data = JSON.parse(new TextDecoder().decode(msg.data instanceof ArrayBuffer ? new Uint8Array(msg.data) : msg.data)); } catch { return; }
+      } else if (typeof msg.data === "string") {
+        try { data = JSON.parse(msg.data); } catch { return; }
+      } else { data = msg.data; }
+      if (data.temp !== undefined) tempEl.textContent = data.temp + " °C";
+      if (data.hum  !== undefined) humEl.textContent  = data.hum  + " %";
+      if (data.emf  !== undefined) recordEMF(data.emf);
+    });
 
-  fetch("/api/token")
-    .then(r => r.json())
-    .then(tokenRequest => {
-      const ablyClient = new Ably.Realtime({
-        authCallback: (params, cb) => cb(null, tokenRequest)
-      });
-
-      // Subscribe to Arduino sensor data
-      const motionCh = ablyClient.channels.get("motion");
-      motionCh.subscribe(msg => {
-        let data;
-        if (msg.data instanceof Uint8Array || msg.data instanceof ArrayBuffer) {
-          const bytes = msg.data instanceof ArrayBuffer ? new Uint8Array(msg.data) : msg.data;
-          try { data = JSON.parse(new TextDecoder().decode(bytes)); } catch { return; }
-        } else if (typeof msg.data === "string") {
-          try { data = JSON.parse(msg.data); } catch { return; }
-        } else { data = msg.data; }
-
-        if (data.temp !== undefined) tempEl.textContent = data.temp + " °C";
-        if (data.hum  !== undefined) humEl.textContent  = data.hum  + " %";
-        if (data.emf  !== undefined) {
-          // Also feed EMF history plot (raw ADC value)
-          recordEMF(data.emf);
+    // Wire vibrate publish to radar tap
+    const vibrateCh = ablyClient.channels.get("vibrate");
+    vibratePublish = () => {
+      vibrateCh.publish("cmd", "go", err => {
+        if (!err) {
+          const hint = radarWrap.querySelector(".radar-tap-hint");
+          if (hint) { hint.textContent = "Sent! 📳"; setTimeout(() => { hint.textContent = "Tap to vibrate"; }, 1000); }
         }
       });
-
-      // Vibrate button → publish command to ESP32
-      const vibrateCh = ablyClient.channels.get("vibrate");
-      vibrateBtn.addEventListener("click", () => {
-        vibrateCh.publish("cmd", "go", err => {
-          if (!err) {
-            vibrateBtn.textContent = "Sent! 📳";
-            setTimeout(() => { vibrateBtn.textContent = "📳 Vibrate"; }, 1000);
-          }
-        });
-      });
-    })
-    .catch(err => console.warn("Ably connect failed:", err));
+    };
+  }).catch(e => console.warn("Ably:", e));
 })();
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+buildGhostList();
+// Select a random ghost by default
+currentGhostIndex = Math.floor(Math.random() * GHOSTS.length);
+selectGhost(GHOSTS[currentGhostIndex]);
+initGPS();
+initMagnetometer();
