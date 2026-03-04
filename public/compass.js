@@ -475,3 +475,30 @@ currentGhostIndex = Math.floor(Math.random() * GHOSTS.length);
 selectGhost(GHOSTS[currentGhostIndex]);
 initGPS();
 initMagnetometer();
+
+// ─── Fit fixed 1912×850 layout to any actual viewport size ───────────────────
+const scaleRoot = document.getElementById('scale-root');
+function fitToViewport() {
+  // Use visualViewport when available (Android Chrome reports correct dimensions
+  // even when the address bar is shown/hidden; window.innerHeight can be stale)
+  const vp = window.visualViewport;
+  const vw = vp ? vp.width  : window.innerWidth;
+  const vh = vp ? vp.height : window.innerHeight;
+  const scale = Math.min(vw / 1912, vh / 850);
+  scaleRoot.style.transform = `scale(${scale})`;
+  // Centre horizontally / vertically if letterboxed
+  const offsetX = vp ? vp.offsetLeft : 0;
+  const offsetY = vp ? vp.offsetTop  : 0;
+  scaleRoot.style.left = `${offsetX + (vw - 1912 * scale) / 2}px`;
+  scaleRoot.style.top  = `${offsetY + (vh - 850  * scale) / 2}px`;
+}
+// visualViewport fires on Android address-bar show/hide; fallback to resize
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', fitToViewport);
+  window.visualViewport.addEventListener('scroll', fitToViewport);
+}
+window.addEventListener('resize',        fitToViewport);
+window.addEventListener('orientationchange', () => setTimeout(fitToViewport, 100));
+document.addEventListener('fullscreenchange',       fitToViewport);
+document.addEventListener('webkitfullscreenchange', fitToViewport);
+fitToViewport(); // run immediately on page load

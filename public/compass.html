@@ -12,63 +12,65 @@
 </head>
 
 <body>
-    <!-- 3-panel fixed row layout: 1912×850px -->
-    <div class="layout" id="pager">
+    <div id="scale-root">
+        <!-- 3-panel fixed row layout: 1912×850px -->
+        <div class="layout" id="pager">
 
-        <!-- ── PANEL 1 : Ghost Preview (432px height) ── -->
-        <div class="panel panel-1" id="screen-left">
-            <!-- ghost preview fills the panel -->
-            <img class="ghost-street-view" id="ghost-preview" src="" alt="" />
+            <!-- ── PANEL 1 : Ghost Preview (432px height) ── -->
+            <div class="panel panel-1" id="screen-left">
+                <!-- ghost preview fills the panel -->
+                <img class="ghost-street-view" id="ghost-preview" src="" alt="" />
 
-            <!-- overlay: GPS status top-left -->
-            <div class="overlay-gps" id="gps-status">📍 Getting GPS…</div>
+                <!-- overlay: GPS status top-left -->
+                <div class="overlay-gps" id="gps-status">📍 Getting GPS…</div>
 
-            <!-- ghost name indicator -->
-            <div class="overlay-ghost-name" id="ghost-name-indicator"></div>
-        </div>
+                <!-- ghost name indicator -->
+                <div class="overlay-ghost-name" id="ghost-name-indicator"></div>
+            </div>
 
-        <!-- ── PANEL 2 : Radar + Info (fill container) ── -->
-        <div class="panel panel-2" id="screen-center">
-            <!-- info bar -->
-            <div class="center-info">
-                <div class="info-line">
-                    <span class="info-label ghost-label">Ghost distance</span>
-                    <span class="info-val ghost-val" id="ghost-dist-display">—</span>
+            <!-- ── PANEL 2 : Radar + Info (fill container) ── -->
+            <div class="panel panel-2" id="screen-center">
+                <!-- info bar -->
+                <div class="center-info">
+                    <div class="info-line">
+                        <span class="info-label ghost-label">Ghost distance</span>
+                        <span class="info-val ghost-val" id="ghost-dist-display">—</span>
+                    </div>
+                    <div class="info-line">
+                        <span class="info-label">Temperature</span>
+                        <span class="info-val" id="temp-value">—</span>
+                    </div>
+                    <div class="info-line">
+                        <span class="info-label">Humidity</span>
+                        <span class="info-val" id="humidity-value">—</span>
+                    </div>
+                    <div class="info-line">
+                        <span class="info-label">⚡ EMF</span>
+                        <span class="info-val" id="emf-value">—</span>
+                    </div>
                 </div>
-                <div class="info-line">
-                    <span class="info-label">Temperature</span>
-                    <span class="info-val" id="temp-value">—</span>
+
+                <!-- radar — tap to vibrate -->
+                <div class="radar-wrap" id="radar-wrap">
+                    <canvas id="radar-canvas"></canvas>
+                    <div class="radar-tap-hint">Tap to vibrate</div>
                 </div>
-                <div class="info-line">
-                    <span class="info-label">Humidity</span>
-                    <span class="info-val" id="humidity-value">—</span>
-                </div>
-                <div class="info-line">
-                    <span class="info-label">⚡ EMF</span>
-                    <span class="info-val" id="emf-value">—</span>
+
+                <!-- ghost direction hint -->
+                <div id="ghost-hint" class="ghost-hint">Select a ghost</div>
+            </div>
+
+            <!-- ── PANEL 3 : Compass (432px height) ── -->
+            <div class="panel panel-3" id="screen-right">
+                <!-- compass canvas — tap to enable -->
+                <div class="compass-wrap" id="compass-wrap">
+                    <canvas id="compass-canvas"></canvas>
+                    <div class="compass-tap-hint" id="compass-tap-hint">Tap to enable compass</div>
                 </div>
             </div>
 
-            <!-- radar — tap to vibrate -->
-            <div class="radar-wrap" id="radar-wrap">
-                <canvas id="radar-canvas"></canvas>
-                <div class="radar-tap-hint">Tap to vibrate</div>
-            </div>
-
-            <!-- ghost direction hint -->
-            <div id="ghost-hint" class="ghost-hint">Select a ghost</div>
         </div>
-
-        <!-- ── PANEL 3 : Compass (432px height) ── -->
-        <div class="panel panel-3" id="screen-right">
-            <!-- compass canvas — tap to enable -->
-            <div class="compass-wrap" id="compass-wrap">
-                <canvas id="compass-canvas"></canvas>
-                <div class="compass-tap-hint" id="compass-tap-hint">Tap to enable compass</div>
-            </div>
-        </div>
-
-    </div>
+    </div><!-- /#scale-root -->
 
     <script src="https://cdn.ably.com/lib/ably.min-2.js"></script>
     <script src="compass.js"></script>
