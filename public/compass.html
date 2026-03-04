@@ -62,9 +62,15 @@
             <!-- ── PANEL 3 : Compass (432px height) ── -->
             <div class="panel panel-3" id="screen-right">
                 <!-- compass canvas — tap to enable -->
-                <div class="compass-wrap" id="compass-wrap">
+                <div class="compass-wrap active-view" id="compass-wrap">
                     <canvas id="compass-canvas"></canvas>
                     <div class="compass-tap-hint" id="compass-tap-hint">Tap to enable compass</div>
+                </div>
+
+                <!-- plot canvas — hidden by default -->
+                <div class="plot-wrap" id="plot-wrap" style="display: none;">
+                    <canvas id="plot-canvas"></canvas>
+                    <div class="plot-label" id="plot-label">Temperature</div>
                 </div>
             </div>
 

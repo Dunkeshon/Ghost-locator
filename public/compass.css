@@ -42,32 +42,32 @@ html, body {
   /* background: #12121a;
   border: 1px solid #2a2a3a;
   border-radius: 12px; */
-  /* width is shared across all three panels equally */
-  /* gap: 120px (1→2); panel-3 is flush right via margin-left:auto */
-  width: calc((1912px - 120px - 32px * 3) / 3);
+  /* width is no longer strictly shared; see individual panel rules */
   display: flex;
   flex-direction: column;
 }
 
 /* Panel 1 — fixed 432px height; 120px gap after it */
 .panel-1 {
+  width: calc((1912px - 120px - 32px * 3) / 3);
   height: 432px;
   align-self: flex-start;
   margin-right: calc(120px - 16px); /* 120px gap minus panel-2's left margin */
 }
 
-/* Panel 2 — fill container */
+/* Panel 2 — fill container height and remaining width */
 .panel-2 {
+  flex-grow: 1;
   align-self: stretch;
-  flex-grow: 0;
   height: calc(850px - 32px);
 }
 
-/* Panel 3 — fixed 432px height; flush to the right edge */
+/* Panel 3 — fixed 432px height; flush to the right edge. 40px smaller than base width. */
 .panel-3 {
+  width: calc(((1912px - 120px - 32px * 3) / 3) - 60px);
   height: 432px;
   align-self: flex-start;
-  margin-left: auto;
+  margin-left: 100px;
   margin-right: 0;
 }
 
@@ -170,14 +170,15 @@ html, body {
   padding:6px 4px;
 }
 
-/* ── Screen 3 – Compass ──────────────────────────── */
-.compass-wrap {
+/* ── Screen 3 – Compass / Plots ──────────────────────── */
+.compass-wrap, .plot-wrap {
   flex:1;
   position:relative;
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
+  display: block; /* overridden by inline style when hidden */
 }
-#compass-canvas {
+#compass-canvas, #plot-canvas {
   position:absolute;
   inset:0;
   width:100%;
@@ -194,6 +195,15 @@ html, body {
   transition:opacity .3s;
 }
 .compass-tap-hint.hidden { opacity:0; }
+
+.plot-label {
+  position:absolute;
+  bottom:8px; left:50%; transform:translateX(-50%);
+  font-size:1.65rem; color:rgba(200,200,255,.7);
+  font-family:system-ui,sans-serif;
+  pointer-events:none;
+  white-space:nowrap;
+}
 
 /* ── Navigation arrows ───────────────────────────── */
 .nav-arrow {

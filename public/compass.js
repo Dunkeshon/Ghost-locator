@@ -85,6 +85,10 @@ const ghostDistDisplay = document.getElementById("ghost-dist-display");
 const emfValueEl       = document.getElementById("emf-value");
 const compassWrap      = document.getElementById("compass-wrap");
 const compassTapHint   = document.getElementById("compass-tap-hint");
+const plotWrap         = document.getElementById("plot-wrap");
+const plotCanvas       = document.getElementById("plot-canvas");
+const plotCtx          = plotCanvas.getContext("2d");
+const plotLabel        = document.getElementById("plot-label");
 const radarWrap        = document.getElementById("radar-wrap");
 
 // ─── State ────────────────────────────────────────────────────────────────────
@@ -96,7 +100,15 @@ let selectedGhost    = null;
 let sweepAngle       = 0;
 let compassActive    = false;
 
-// ─── Nav arrows removed (all panels visible simultaneously in fixed layout) ───
+// ─── Screen 3 State (0=Compass, 1=Temp, 2=Humidity, 3=EMF) ─────────
+let rightScreenMode = 0;
+const MAX_HISTORY = 50;
+const history = { temp: [], hum: [], emf: [] };
+function pushHistory(arr, val) {
+  if (typeof val !== 'number') return;
+  arr.push(val);
+  if (arr.length > MAX_HISTORY) arr.shift();
+}
 
 // ─── Math helpers ─────────────────────────────────────────────────────────────
 function smoothAngle(prev, next, factor) {
@@ -308,8 +320,96 @@ function drawRadar() {
   sweepAngle = (sweepAngle + 1.2) % 360;
 }
 
+// ─── Canvas: Plots ────────────────────────────────────────────────────────────
+function drawPlot() {
+  if (rightScreenMode === 0) return; // compass active
+
+  const W = plotCanvas.width  = plotCanvas.offsetWidth;
+  const H = plotCanvas.height = plotCanvas.offsetHeight;
+  plotCtx.clearRect(0, 0, W, H);
+
+  // Background
+  plotCtx.fillStyle = "#0c0c14";
+  plotCtx.fillRect(0, 0, W, H);
+
+  // Grid
+  plotCtx.strokeStyle = "rgba(255,255,255,0.05)";
+  plotCtx.lineWidth = 1;
+  plotCtx.beginPath();
+  for(let i=1; i<4; i++) {
+    plotCtx.moveTo(0, H * i/4); plotCtx.lineTo(W, H * i/4);
+    plotCtx.moveTo(W * i/4, 0); plotCtx.lineTo(W * i/4, H);
+  }
+  plotCtx.stroke();
+
+  let data = [];
+  let color = "#fff";
+  if (rightScreenMode === 1) { data = history.temp; color = "#ffaaaa"; }
+  if (rightScreenMode === 2) { data = history.hum;  color = "#aaffaa"; }
+  if (rightScreenMode === 3) { data = history.emf;  color = "#aaaaff"; }
+
+  if (data.length < 2) {
+    plotCtx.fillStyle = "rgba(255,255,255,0.3)";
+    plotCtx.font = "16px monospace";
+    plotCtx.textAlign = "center"; plotCtx.textBaseline = "middle";
+    plotCtx.fillText("Waiting for data...", W/2, H/2);
+    return;
+  }
+
+  // Fixed scale 0 to 100
+  const minVal = 0;
+  let maxVal = 100;
+  
+  // If EMF spikes above 100, let it autoscale up, otherwise keep 100 top
+  const actualMax = Math.max(...data);
+  if (actualMax > 100) maxVal = actualMax;
+
+  const range = (maxVal - minVal) || 1; // avoid /0
+
+  // Draw Line
+  plotCtx.strokeStyle = color;
+  plotCtx.lineWidth = 3;
+  plotCtx.lineJoin = "round";
+  plotCtx.beginPath();
+
+  const stepX = W / (MAX_HISTORY - 1);
+  const padY = H * 0.15; // 15% top/bottom padding
+  const graphH = H - padY * 2;
+
+  // We map data to right edge, empty space on left if history not full
+  const xOffset = W - (data.length - 1) * stepX;
+
+  for (let i = 0; i < data.length; i++) {
+    const norm = (data[i] - minVal) / range;
+    const x = xOffset + i * stepX;
+    const y = H - padY - (norm * graphH);
+    if (i === 0) plotCtx.moveTo(x, y);
+    else         plotCtx.lineTo(x, y);
+  }
+  plotCtx.stroke();
+
+  // Highlight latest point
+  const lastY = H - padY - (((data[data.length-1] - minVal) / range) * graphH);
+  plotCtx.fillStyle = color;
+  plotCtx.beginPath();
+  plotCtx.arc(W, lastY, 5, 0, Math.PI*2);
+  plotCtx.fill();
+
+  // Axis Labels
+  plotCtx.fillStyle = "rgba(255,255,255,0.4)";
+  plotCtx.font = "12px monospace";
+  plotCtx.textAlign = "left";
+  plotCtx.fillText(maxVal.toFixed(1), 8, padY);
+  plotCtx.fillText(minVal.toFixed(1), 8, H - padY);
+}
+
 // ─── Render loop ──────────────────────────────────────────────────────────────
-function renderLoop() { drawCompass(); drawRadar(); requestAnimationFrame(renderLoop); }
+function renderLoop() {
+  if (rightScreenMode === 0) drawCompass();
+  else                       drawPlot();
+  drawRadar();
+  requestAnimationFrame(renderLoop);
+}
 renderLoop();
 
 // ─── Ghost keyboard navigation ────────────────────────────────────────────────
@@ -443,17 +543,62 @@ function initMagnetometer() {
   const humEl  = document.getElementById("humidity-value");
   fetch("/api/token").then(r => r.json()).then(tr => {
     const ablyClient = new Ably.Realtime({ authCallback: (p, cb) => cb(null, tr) });
-    const motionCh   = ablyClient.channels.get("motion");
+    const decodeAblyMsg = (msg) => {
+      if (typeof msg.data === "string") return msg.data;
+      if (msg.data instanceof ArrayBuffer || msg.data instanceof Uint8Array) {
+        return new TextDecoder().decode(msg.data instanceof ArrayBuffer ? new Uint8Array(msg.data) : msg.data);
+      }
+      return String(msg.data);
+    };
+
+    const motionCh = ablyClient.channels.get("motion");
     motionCh.subscribe(msg => {
       let data;
-      if (msg.data instanceof Uint8Array || msg.data instanceof ArrayBuffer) {
-        try { data = JSON.parse(new TextDecoder().decode(msg.data instanceof ArrayBuffer ? new Uint8Array(msg.data) : msg.data)); } catch { return; }
-      } else if (typeof msg.data === "string") {
-        try { data = JSON.parse(msg.data); } catch { return; }
-      } else { data = msg.data; }
-      if (data.temp !== undefined) tempEl.textContent = data.temp + " °C";
-      if (data.hum  !== undefined) humEl.textContent  = data.hum  + " %";
-      if (data.emf  !== undefined) recordEMF(data.emf);
+      try { data = JSON.parse(decodeAblyMsg(msg)); } catch { return; }
+      if (data.temp !== undefined) {
+        tempEl.textContent = data.temp + " °C";
+        pushHistory(history.temp, data.temp);
+      }
+      if (data.hum  !== undefined) {
+        humEl.textContent  = data.hum  + " %";
+        pushHistory(history.hum, data.hum);
+      }
+      if (data.emf  !== undefined) {
+        recordEMF(data.emf);
+        pushHistory(history.emf, data.emf);
+      }
+    });
+
+    // Encoder: fire ghost navigation with debounce to prevent double-triggering
+    let lastEncoderTime = 0;
+    const encoderCh = ablyClient.channels.get("encoder");
+    encoderCh.subscribe(msg => {
+      const now = Date.now();
+      if (now - lastEncoderTime < 150) return;  // Debounce: ignore rapid successive messages
+      lastEncoderTime = now;
+      
+      const dir = decodeAblyMsg(msg).trim();
+      if (dir === "right") navigateGhost(+1);
+      if (dir === "left")  navigateGhost(-1);
+    });
+
+    // Dual Button: toggle right screen modes
+    const buttonsCh = ablyClient.channels.get("buttons");
+    buttonsCh.subscribe(msg => {
+      const btn = decodeAblyMsg(msg).trim();
+      if (btn === "right") rightScreenMode = (rightScreenMode + 1) % 4;
+      if (btn === "left")  rightScreenMode = (rightScreenMode - 1 + 4) % 4;
+
+      if (rightScreenMode === 0) {
+        compassWrap.style.display = "block";
+        plotWrap.style.display = "none";
+      } else {
+        compassWrap.style.display = "none";
+        plotWrap.style.display = "block";
+        if (rightScreenMode === 1) plotLabel.textContent = "Temperature Plot";
+        if (rightScreenMode === 2) plotLabel.textContent = "Humidity Plot";
+        if (rightScreenMode === 3) plotLabel.textContent = "EMF Plot";
+      }
     });
 
     // Wire vibrate publish to radar tap

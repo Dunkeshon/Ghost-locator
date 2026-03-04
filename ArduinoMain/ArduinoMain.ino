@@ -12,9 +12,57 @@
 #define VIBRATOR_1 4   // D4 → GPIO4
 #define VIBRATOR_2 7   // D7 → GPIO7
 
-#define LED_PIN    11
-#define DHTTYPE    DHT11
-#define EMF_PIN    19   // KY-035 Hall Effect sensor → A2/D19
+// #define LED_PIN        13  // moved from D11 (D11 now used for encoder DT)
+#define DHTTYPE        DHT11
+#define EMF_PIN        19  // KY-035 Hall Effect sensor → A2/D19
+
+// ── Grove Dual Button ──────────────────────────────
+#define BUTTON_LEFT_PIN  13 // white wire
+#define BUTTON_RIGHT_PIN 5  // yellow wire (moved from D12 to avoid encoder conflict)
+
+int lastBtnLeft  = HIGH;
+int lastBtnRight = HIGH;
+unsigned long lastBtnLeftMs  = 0;
+unsigned long lastBtnRightMs = 0;
+
+// ── Grove Encoder ───────────────────────────────
+#define ENCODER_CLK 12  // white wire → D12
+#define ENCODER_DT  11  // yellow wire → D11
+
+volatile int encoderState = 0;      // tracks previous state for noise rejection
+volatile int encoderDelta = 0;      // +1 = CW, -1 = CCW
+volatile unsigned long lastEncoderInt = 0;
+
+// Quadrature encoder interrupt handler with state machine
+// Prevents false triggers from button noise or mechanical bounce
+void IRAM_ATTR onEncoderCLK() {
+  unsigned long now = millis();
+  // Only process if enough time has passed since last interrupt (10ms debounce)
+  if (now - lastEncoderInt < 10) return;
+  
+  int clk = digitalRead(ENCODER_CLK);
+  int dt = digitalRead(ENCODER_DT);
+  int newState = (clk << 1) | dt;  // 4-state value: 00, 01, 10, 11
+  
+  // Quadrature state machine - only recognize valid transitions
+  // This prevents single state flickers from generating false steps
+  if (encoderState != newState) {
+    if ((encoderState == 0 && newState == 1) ||  // 00 -> 01 (CW)
+        (encoderState == 1 && newState == 3) ||  // 01 -> 11 (CW)
+        (encoderState == 3 && newState == 2) ||  // 11 -> 10 (CW)
+        (encoderState == 2 && newState == 0)) {  // 10 -> 00 (CW)
+      encoderDelta++;
+    }
+    else if ((encoderState == 0 && newState == 2) ||  // 00 -> 10 (CCW)
+             (encoderState == 2 && newState == 3) ||  // 10 -> 11 (CCW)
+             (encoderState == 3 && newState == 1) ||  // 11 -> 01 (CCW)
+             (encoderState == 1 && newState == 0)) {  // 01 -> 00 (CCW)
+      encoderDelta--;
+    }
+    encoderState = newState;
+    lastEncoderInt = now;
+  }
+}
 
 DHT dht(TEMPERATURE_HUMIDITY, DHTTYPE);
 
@@ -83,9 +131,19 @@ void connectAbly() {
 // ---- Setup ----
 void setup() {
   pinMode(ON_OFF_SWITCH_PIN, INPUT_PULLUP);
-  pinMode(LED_PIN,   OUTPUT);
+  // pinMode(LED_PIN,   OUTPUT);
   pinMode(VIBRATOR_1, OUTPUT);
   pinMode(VIBRATOR_2, OUTPUT);
+
+  // Dual Button
+  pinMode(BUTTON_LEFT_PIN,  INPUT);
+  pinMode(BUTTON_RIGHT_PIN, INPUT);
+
+  // Encoder
+  pinMode(ENCODER_CLK, INPUT_PULLUP);
+  pinMode(ENCODER_DT,  INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(ENCODER_CLK), onEncoderCLK, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(ENCODER_DT), onEncoderCLK, CHANGE);
 
   Serial.begin(9600);
   delay(1000);
@@ -107,12 +165,44 @@ void loop() {
   if (!client.connected()) connectAbly();
   client.loop();
 
-  // Switch: controls LED; returns early (no data send) when OFF
+  // ── Dual Button (Active LOW): detect HIGH -> LOW transition ──
+  unsigned long now = millis();
+  int btnLeft = digitalRead(BUTTON_LEFT_PIN);
+  int btnRight = digitalRead(BUTTON_RIGHT_PIN);
+
+  if (btnLeft == LOW && lastBtnLeft == HIGH && (now - lastBtnLeftMs > 200)) {
+    bool ok = client.publish("buttons", "left");
+    Serial.println(ok ? "btn: left OK" : "btn: left FAIL");
+    lastBtnLeftMs = now;
+  }
+  if (btnRight == LOW && lastBtnRight == HIGH && (now - lastBtnRightMs > 200)) {
+    bool ok = client.publish("buttons", "right");
+    Serial.println(ok ? "btn: right OK" : "btn: right FAIL");
+    lastBtnRightMs = now;
+  }
+  lastBtnLeft = btnLeft;
+  lastBtnRight = btnRight;
+
+  // ── Encoder ──
+  int delta = 0;
+  noInterrupts();
+  delta = encoderDelta;
+  encoderDelta = 0;
+  interrupts();
+
+  if (delta != 0) {
+    const char* dir = (delta > 0) ? "right" : "left";
+    bool ok = client.publish("encoder", dir);
+    Serial.print("encoder: "); Serial.print(dir);
+    Serial.println(ok ? " OK" : " FAILED");
+  }
+
+  // Switch: controls LED (commented out); returns early (no sensor data) when OFF
   int switchState = digitalRead(ON_OFF_SWITCH_PIN);
   if (switchState == LOW) {
-    digitalWrite(LED_PIN, HIGH);
+    // digitalWrite(LED_PIN, HIGH);
   } else {
-    digitalWrite(LED_PIN, LOW);
+    // digitalWrite(LED_PIN, LOW);
     return;
   }
 
@@ -133,9 +223,9 @@ void loop() {
            "{\"temp\":%.1f,\"hum\":%.1f,\"emf\":%d}",
            temp, hum, emfVal);
 
-  bool ok = client.publish("motion", payload);
+  bool ok2 = client.publish("motion", payload);
   Serial.println(payload);
-  Serial.println(ok ? "OK" : "FAILED");
+  Serial.println(ok2 ? "OK" : "FAILED");
 
   delay(200);
 }

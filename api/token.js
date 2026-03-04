@@ -11,7 +11,9 @@ module.exports = async function handler(req, res) {
     const tokenRequest = await client.auth.createTokenRequest({
       capability: {
         "motion":  ["subscribe"],          // receive sensor data from Arduino
-        "vibrate": ["publish", "subscribe"] // send vibrate command to Arduino
+        "vibrate": ["publish", "subscribe"], // send vibrate command to Arduino
+        "encoder": ["subscribe"],           // receive encoder rotation events
+        "buttons": ["subscribe"]            // receive dual button press events
       }
     });
     res.json(tokenRequest);
