@@ -123,7 +123,8 @@ function formatDist(m) { return m < 1000 ? `${Math.round(m)} m` : `${(m/1000).to
 function drawCompass() {
   const W = compassCanvas.width  = compassCanvas.offsetWidth;
   const H = compassCanvas.height = compassCanvas.offsetHeight;
-  const cx = W/2, cy = H/2, R = Math.min(W,H)/2 - 6;
+  const R = Math.min(W,H)/2 - 6;
+  const cx = W - R - 6, cy = H/2; // right edge of circle = right edge of canvas
   compassCtx.clearRect(0, 0, W, H);
   compassCtx.fillStyle = "#000";
   compassCtx.fillRect(0, 0, W, H);
