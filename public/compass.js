@@ -98,7 +98,41 @@ let userLat          = null;
 let userLng          = null;
 let selectedGhost    = null;
 let sweepAngle       = 0;
+let previousSweepAngle = 0;
+let ghostLastSeen    = 0;
+let ghostBlipX       = null;  // frozen canvas X when swept
+let ghostBlipY       = null;  // frozen canvas Y when swept
 let compassActive    = false;
+
+// ─── Audio: Web Audio API (reliable on mobile) ───────────────────────────────
+let audioCtx = null;
+let sonarBuffer = null;
+
+function ensureAudioCtx() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    fetch("freesound_community-sonar-ping-95840.mp3")
+      .then(r => r.arrayBuffer())
+      .then(ab => audioCtx.decodeAudioData(ab))
+      .then(buf => { sonarBuffer = buf; })
+      .catch(e => console.warn("Sonar load failed:", e));
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function playSonar() {
+  if (!audioCtx || !sonarBuffer) return;
+  const src = audioCtx.createBufferSource();
+  src.buffer = sonarBuffer;
+  src.connect(audioCtx.destination);
+  src.start(0);
+}
+
+// Unlock AudioContext on first user interaction
+document.addEventListener("click",      () => ensureAudioCtx(), { passive: true });
+document.addEventListener("touchstart", () => ensureAudioCtx(), { passive: true });
+
+let radarSpeed = 1.08; 
 
 // ─── Screen 3 State (0=Compass, 1=Temp, 2=Humidity, 3=EMF) ─────────
 let rightScreenMode = 0;
@@ -149,7 +183,7 @@ function drawCompass() {
   compassCtx.rotate(-hdgRad);
 
   // Outer ring
-  compassCtx.strokeStyle = "rgba(255,255,255,.25)";
+  compassCtx.strokeStyle = "rgba(183,180,172,.25)";
   compassCtx.lineWidth = 1.5;
   compassCtx.beginPath(); compassCtx.arc(0, 0, R, 0, Math.PI*2); compassCtx.stroke();
 
@@ -159,7 +193,7 @@ function drawCompass() {
     const cos = Math.cos(rad), sin = Math.sin(rad);
     const major = a % 30 === 0, mid = a % 10 === 0;
     const tickLen = major ? 11 : mid ? 7 : 4;
-    compassCtx.strokeStyle = major ? "rgba(255,255,255,.85)" : mid ? "rgba(255,255,255,.5)" : "rgba(255,255,255,.25)";
+    compassCtx.strokeStyle = major ? "rgba(183,180,172,.85)" : mid ? "rgba(183,180,172,.5)" : "rgba(183,180,172,.25)";
     compassCtx.lineWidth = major ? 1.5 : 1;
     compassCtx.beginPath();
     compassCtx.moveTo((R - tickLen) * cos, (R - tickLen) * sin);
@@ -169,7 +203,7 @@ function drawCompass() {
       compassCtx.save();
       compassCtx.translate((R - 22) * cos, (R - 22) * sin);
       compassCtx.rotate(rad + Math.PI/2);
-      compassCtx.fillStyle = "rgba(255,255,255,.75)";
+      compassCtx.fillStyle = "rgba(183,180,172,.75)";
       compassCtx.font = `${Math.max(9, R * 0.09)}px system-ui`;
       compassCtx.textAlign = "center"; compassCtx.textBaseline = "middle";
       compassCtx.fillText(a, 0, 0);
@@ -178,7 +212,7 @@ function drawCompass() {
   }
 
   // Cardinal labels: N E S O (Italian: Ovest)
-  [["N",0,"#ff3333"],["E",90,"#eee"],["S",180,"#eee"],["O",270,"#eee"]].forEach(([lbl, deg, col]) => {
+  [["N",0,"#ff3333"],["E",90,"#B7B4AC"],["S",180,"#B7B4AC"],["O",270,"#B7B4AC"]].forEach(([lbl, deg, col]) => {
     const rad = (deg - 90) * Math.PI / 180;
     const cos = Math.cos(rad), sin = Math.sin(rad);
     compassCtx.save();
@@ -220,7 +254,7 @@ function drawCompass() {
 
   // Centre crosshair
   const cr = R * 0.14;
-  compassCtx.strokeStyle = "rgba(255,255,255,.4)"; compassCtx.lineWidth = 1;
+  compassCtx.strokeStyle = "rgba(183,180,172,.4)"; compassCtx.lineWidth = 1;
   compassCtx.beginPath();
   compassCtx.moveTo(cx - cr, cy); compassCtx.lineTo(cx + cr, cy);
   compassCtx.moveTo(cx, cy - cr); compassCtx.lineTo(cx, cy + cr);
@@ -266,7 +300,7 @@ function drawRadar() {
     radarCtx.lineTo(R * cos + cx, R * sin + cy);
     radarCtx.stroke();
     if (a % 30 === 0) {
-      radarCtx.fillStyle = "rgba(0,200,100,.55)";
+      radarCtx.fillStyle = "rgba(228,228,43,.55)";
       radarCtx.font = `${Math.max(8, R * 0.065)}px monospace`;
       radarCtx.textAlign = "center"; radarCtx.textBaseline = "middle";
       radarCtx.fillText(a, (R - 18) * cos + cx, (R - 18) * sin + cy);
@@ -300,24 +334,60 @@ function drawRadar() {
   if (selectedGhost && userLat !== null) {
     const dist = haversine(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
     const bear = bearing(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
-    const maxRange = Math.max(dist * 1.4, 500);
-    const pr = (dist / maxRange) * (R - 15);
-    const relRad = (bear - (smoothHeading||0) - 90) * Math.PI / 180;
-    const bx = cx + pr * Math.cos(relRad), by = cy + pr * Math.sin(relRad);
-    const glow = radarCtx.createRadialGradient(bx, by, 0, bx, by, 10);
-    glow.addColorStop(0, "rgba(255,255,255,.9)");
-    glow.addColorStop(1, "rgba(255,255,255,0)");
-    radarCtx.fillStyle = glow;
-    radarCtx.beginPath(); radarCtx.arc(bx, by, 10, 0, Math.PI*2); radarCtx.fill();
-    radarCtx.fillStyle = "#fff";
-    radarCtx.beginPath(); radarCtx.arc(bx, by, 3, 0, Math.PI*2); radarCtx.fill();
+    const currentRelBear = (bear - (smoothHeading||0) + 360) % 360;
+    
+    // Check if the sweep passed the ghost angle (±5° tolerance for heading/GPS jitter)
+    const SWEEP_TOLERANCE = 5;
+    const lo = (previousSweepAngle - SWEEP_TOLERANCE + 360) % 360;
+    const hi = (sweepAngle + SWEEP_TOLERANCE) % 360;
+    let crossed = false;
+    if (lo <= hi) {
+      crossed = currentRelBear >= lo && currentRelBear <= hi;
+    } else { // Wraps around 0/360
+      crossed = currentRelBear >= lo || currentRelBear <= hi;
+    }
+    // Only fire once per sweep pass (suppress if still within the fading window)
+    if (crossed && (Date.now() - ghostLastSeen) > 1000) {
+      ghostLastSeen = Date.now();
+      // Freeze the blip position at the moment the sweep hits
+      const maxRange = Math.max(dist * 1.4, 500);
+      const pr = (dist / maxRange) * (R - 15);
+      const relRad = (currentRelBear - 90) * Math.PI / 180;
+      ghostBlipX = cx + pr * Math.cos(relRad);
+      ghostBlipY = cy + pr * Math.sin(relRad);
+      playSonar();
+    }
+
+    const timeSinceSeen = Date.now() - ghostLastSeen;
+    if (timeSinceSeen < 6000 && ghostBlipX !== null) {
+      // Fade out over 6 seconds using the frozen position
+      let alpha = 1.0 - (timeSinceSeen / 6000);
+      if (alpha < 0) alpha = 0;
+      
+      const bx = ghostBlipX, by = ghostBlipY;
+      
+      // 2 times bigger initially, shrinking over time
+      const currentRadius = 3 + (3 * alpha);
+      const currentGlow = 10 + (10 * alpha);
+      
+      const glow = radarCtx.createRadialGradient(bx, by, 0, bx, by, currentGlow);
+      glow.addColorStop(0, `rgba(255,255,255,${0.9 * alpha})`);
+      glow.addColorStop(1, "rgba(255,255,255,0)");
+      
+      radarCtx.fillStyle = glow;
+      radarCtx.beginPath(); radarCtx.arc(bx, by, currentGlow, 0, Math.PI*2); radarCtx.fill();
+      
+      radarCtx.fillStyle = `rgba(255,255,255,${alpha})`;
+      radarCtx.beginPath(); radarCtx.arc(bx, by, currentRadius, 0, Math.PI*2); radarCtx.fill();
+    }
   }
 
   // User dot (centre, red)
   radarCtx.fillStyle = "#ff3333";
   radarCtx.beginPath(); radarCtx.arc(cx, cy, 4, 0, Math.PI*2); radarCtx.fill();
 
-  sweepAngle = (sweepAngle + 1.2) % 360;
+  previousSweepAngle = sweepAngle;
+  sweepAngle = (sweepAngle + radarSpeed) % 360;
 }
 
 // ─── Canvas: Plots ────────────────────────────────────────────────────────────

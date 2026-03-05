@@ -6,7 +6,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   background: #0a0a0f;
-  color: #e0e0e0;
+  color: #B7B4AC;
   font-family: 'Inter', 'Courier New', monospace;
   -webkit-user-select: none;
   user-select: none;
@@ -136,9 +136,9 @@ html, body {
   padding:2px 0;
 }
 .info-label  { font-size:2.34rem; color:#ccc; letter-spacing:.05em; }
-.ghost-label { color:#39ff87; }
+.ghost-label { color:#E4E42B; }
 .info-val    { font-size:2.34rem; color:#ccc; }
-.ghost-val   { color:#39ff87; font-weight:700; }
+.ghost-val   { color:#E4E42B; font-weight:700; }
 
 .radar-wrap {
   flex:1;
@@ -155,7 +155,7 @@ html, body {
 .radar-tap-hint {
   position:absolute;
   bottom:8px; left:50%; transform:translateX(-50%);
-  font-size:1.65rem; color:rgba(0,200,100,.4);
+  font-size:1.65rem; color:rgba(228,228,43,.4);
   font-family:system-ui,sans-serif;
   pointer-events:none;
   white-space:nowrap;
