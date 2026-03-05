@@ -523,7 +523,7 @@ function initGPS() {
   );
 }
 
-// ─── Phone Magnetometer (EMF) ─────────────────────────────────────────────────
+// ─── data from arduino Magnetometer (EMF) ─────────────────────────────────────────────────
 function recordEMF(val) { emfValueEl.textContent = typeof val === "number" ? val.toFixed(1) + " µT" : val + " raw"; }
 
 function initMagnetometer() {

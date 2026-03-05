@@ -136,7 +136,7 @@ html, body {
   padding:2px 0;
 }
 .info-label  { font-size:2.34rem; color:#ccc; letter-spacing:.05em; }
-.ghost-label { color:#ff3333; }
+.ghost-label { color:#39ff87; }
 .info-val    { font-size:2.34rem; color:#ccc; }
 .ghost-val   { color:#39ff87; font-weight:700; }
 
