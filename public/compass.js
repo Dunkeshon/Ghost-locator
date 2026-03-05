@@ -167,101 +167,98 @@ function formatDist(m) { return m < 1000 ? `${Math.round(m)} m` : `${(m/1000).to
 
 // ─── Canvas: Compass rose ─────────────────────────────────────────────────────
 function drawCompass() {
-  const W = compassCanvas.width  = compassCanvas.offsetWidth;
-  const H = compassCanvas.height = compassCanvas.offsetHeight;
-  const R = Math.min(W,H)/2 - 6;
-  const cx = W - R - 6, cy = H/2; // right edge of circle = right edge of canvas
+  const W    = compassCanvas.width  = compassCanvas.offsetWidth;
+  const H    = compassCanvas.height = compassCanvas.offsetHeight;
+  const maxR = Math.min(W,H)/2 - 6;
+  const cx   = W - maxR - 6, cy = H/2;  // same centre as before
+
   compassCtx.clearRect(0, 0, W, H);
   compassCtx.fillStyle = "#000";
   compassCtx.fillRect(0, 0, W, H);
 
-  const hdgRad = (smoothHeading || 0) * Math.PI / 180;
+  const heading    = smoothHeading || 0;
+  const hdgRad     = heading * Math.PI / 180;
+  const ACCENT     = "#B4D237";
+  const R          = maxR * 0.60;   // ring outer radius (leaves room for outer labels)
+  const ringThick  = R * 0.34;      // thick band
+  const ringMidR   = R - ringThick / 2;
 
-  // Rotating ring
+  // ── Rotating layer: ticks + degree labels ─────────────────────────────────
   compassCtx.save();
   compassCtx.translate(cx, cy);
   compassCtx.rotate(-hdgRad);
 
-  // Outer ring
-  compassCtx.strokeStyle = "rgba(183,180,172,.25)";
-  compassCtx.lineWidth = 1.5;
-  compassCtx.beginPath(); compassCtx.arc(0, 0, R, 0, Math.PI*2); compassCtx.stroke();
-
-  // Tick marks + numbers
-  for (let a = 0; a < 360; a += 5) {
-    const rad = (a - 90) * Math.PI / 180;
-    const cos = Math.cos(rad), sin = Math.sin(rad);
-    const major = a % 30 === 0, mid = a % 10 === 0;
-    const tickLen = major ? 11 : mid ? 7 : 4;
-    compassCtx.strokeStyle = major ? "rgba(183,180,172,.85)" : mid ? "rgba(183,180,172,.5)" : "rgba(183,180,172,.25)";
-    compassCtx.lineWidth = major ? 1.5 : 1;
+  for (let a = 0; a < 360; a += 10) {
+    const rad   = (a - 90) * Math.PI / 180;
+    const cos   = Math.cos(rad), sin = Math.sin(rad);
+    const major = a % 30 === 0;
+    const tIn   = R + 4;
+    const tOut  = R + (major ? 20 : 11);
+    compassCtx.strokeStyle = major ? ACCENT : "rgba(180,210,55,.45)";
+    compassCtx.lineWidth   = major ? 2 : 1;
     compassCtx.beginPath();
-    compassCtx.moveTo((R - tickLen) * cos, (R - tickLen) * sin);
-    compassCtx.lineTo(R * cos, R * sin);
+    compassCtx.moveTo(tIn * cos,  tIn * sin);
+    compassCtx.lineTo(tOut * cos, tOut * sin);
     compassCtx.stroke();
+
     if (major) {
+      const lR = R + 34;
       compassCtx.save();
-      compassCtx.translate((R - 22) * cos, (R - 22) * sin);
-      compassCtx.rotate(rad + Math.PI/2);
-      compassCtx.fillStyle = "rgba(183,180,172,.75)";
-      compassCtx.font = `${Math.max(9, R * 0.09)}px system-ui`;
-      compassCtx.textAlign = "center"; compassCtx.textBaseline = "middle";
-      compassCtx.fillText(a, 0, 0);
+      compassCtx.translate(lR * cos, lR * sin);
+      compassCtx.rotate(rad + Math.PI / 2);
+      compassCtx.fillStyle    = (a % 90 === 0) ? ACCENT : "#6B8A1E";
+      compassCtx.font         = `${Math.max(8, R * 0.10)}px system-ui`;
+      compassCtx.textAlign    = "center";
+      compassCtx.textBaseline = "middle";
+      compassCtx.fillText(a + "°", 0, 0);
       compassCtx.restore();
     }
   }
 
-  // Cardinal labels: N E S O (Italian: Ovest)
-  [["N",0,"#ff3333"],["E",90,"#B7B4AC"],["S",180,"#B7B4AC"],["O",270,"#B7B4AC"]].forEach(([lbl, deg, col]) => {
-    const rad = (deg - 90) * Math.PI / 180;
-    const cos = Math.cos(rad), sin = Math.sin(rad);
-    compassCtx.save();
-    compassCtx.translate((R - 38) * cos, (R - 38) * sin);
-    compassCtx.rotate(rad + Math.PI/2);
-    compassCtx.fillStyle = col;
-    compassCtx.font = `bold ${Math.max(11, R * 0.12)}px system-ui`;
-    compassCtx.textAlign = "center"; compassCtx.textBaseline = "middle";
-    compassCtx.fillText(lbl, 0, 0);
-    compassCtx.restore();
-  });
+  compassCtx.restore();
 
-  compassCtx.restore(); // end heading rotation
-
-  // Fixed top indicator (red triangle)
-  compassCtx.fillStyle = "#ff3333";
+  // ── Main ring ─────────────────────────────────────────────────────────────
   compassCtx.beginPath();
-  compassCtx.moveTo(cx, cy - R + 2);
-  compassCtx.lineTo(cx - 5, cy - R + 14);
-  compassCtx.lineTo(cx + 5, cy - R + 14);
-  compassCtx.closePath(); compassCtx.fill();
+  compassCtx.arc(cx, cy, ringMidR, 0, Math.PI * 2);
+  compassCtx.strokeStyle = ACCENT;
+  compassCtx.lineWidth   = ringThick;
+  compassCtx.stroke();
 
-  // Ghost direction line (purple, fixed)
+  // ── Ghost dot on ring surface ─────────────────────────────────────────────
   if (selectedGhost && userLat !== null) {
     const ghostBear = bearing(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
-    const relRad = (ghostBear - (smoothHeading||0) - 90) * Math.PI / 180;
-    const lineR = R * 0.62;
-    compassCtx.strokeStyle = "#b06eff";
-    compassCtx.lineWidth = 2;
+    const relRad    = (ghostBear - heading - 90) * Math.PI / 180;
+    const dotX      = cx + ringMidR * Math.cos(relRad);
+    const dotY      = cy + ringMidR * Math.sin(relRad);
+    compassCtx.fillStyle = "#ffcc00";
     compassCtx.beginPath();
-    compassCtx.moveTo(cx, cy);
-    compassCtx.lineTo(cx + lineR * Math.cos(relRad), cy + lineR * Math.sin(relRad));
-    compassCtx.stroke();
-    compassCtx.fillStyle = "#b06eff";
-    compassCtx.beginPath();
-    compassCtx.arc(cx + lineR * Math.cos(relRad), cy + lineR * Math.sin(relRad), 4, 0, Math.PI*2);
+    compassCtx.arc(dotX, dotY, Math.max(5, R * 0.07), 0, Math.PI * 2);
     compassCtx.fill();
   }
 
-  // Centre crosshair
-  const cr = R * 0.14;
-  compassCtx.strokeStyle = "rgba(183,180,172,.4)"; compassCtx.lineWidth = 1;
-  compassCtx.beginPath();
-  compassCtx.moveTo(cx - cr, cy); compassCtx.lineTo(cx + cr, cy);
-  compassCtx.moveTo(cx, cy - cr); compassCtx.lineTo(cx, cy + cr);
-  compassCtx.stroke();
-  compassCtx.fillStyle = "rgba(60,60,60,.9)";
-  compassCtx.beginPath(); compassCtx.arc(cx, cy, cr * 0.55, 0, Math.PI*2); compassCtx.fill();
+  // ── Fixed cardinal labels (N/S/E/W unchanged by heading) ─────────────────
+  const cardR = maxR * 0.94;
+  [["N",0,"#ff3333"],["E",90,"#B7B4AC"],["S",180,"#B7B4AC"],["W",270,"#B7B4AC"]].forEach(([lbl,deg,col]) => {
+    const rad = (deg - 90) * Math.PI / 180;
+    compassCtx.fillStyle    = col;
+    compassCtx.font         = `bold ${Math.max(12, maxR * 0.14)}px system-ui`;
+    compassCtx.textAlign    = "center";
+    compassCtx.textBaseline = "middle";
+    compassCtx.fillText(lbl, cx + cardR * Math.cos(rad), cy + cardR * Math.sin(rad));
+  });
+
+  // ── Centre: heading value + direction name ────────────────────────────────
+  const dirs   = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+  const dirStr = dirs[Math.round(heading / 22.5) % 16];
+  compassCtx.textAlign    = "center";
+  compassCtx.textBaseline = "middle";
+  compassCtx.fillStyle = ACCENT;
+  compassCtx.font      = `bold ${Math.max(16, R * 0.30)}px system-ui`;
+  compassCtx.fillText(`${Math.round(heading)}°`, cx, cy - R * 0.07);
+  compassCtx.font      = `${Math.max(11, R * 0.16)}px system-ui`;
+  compassCtx.fillText(dirStr, cx, cy + R * 0.22);
 }
+
 
 // ─── Canvas: Radar ────────────────────────────────────────────────────────────
 function drawRadar() {
@@ -493,9 +490,29 @@ function navigateGhost(delta) {
 }
 
 document.addEventListener("keydown", e => {
+  // Scrollwheel (encoder): ← / → navigate ghosts
   if (e.key === "ArrowLeft")  navigateGhost(-1);
   if (e.key === "ArrowRight") navigateGhost(+1);
+  // Buttons: 1 = right (next screen mode), 2 = left (prev screen mode)
+  if (e.key === "1") pressButton("right");
+  if (e.key === "2") pressButton("left");
 });
+
+// Shared button-press handler (called from Ably + keyboard)
+function pressButton(btn) {
+  if (btn === "right") rightScreenMode = (rightScreenMode + 1) % 4;
+  if (btn === "left")  rightScreenMode = (rightScreenMode - 1 + 4) % 4;
+  if (rightScreenMode === 0) {
+    compassWrap.style.display = "block";
+    plotWrap.style.display = "none";
+  } else {
+    compassWrap.style.display = "none";
+    plotWrap.style.display = "block";
+    if (rightScreenMode === 1) plotLabel.textContent = "Temperature Plot";
+    if (rightScreenMode === 2) plotLabel.textContent = "Humidity Plot";
+    if (rightScreenMode === 3) plotLabel.textContent = "EMF Plot";
+  }
+}
 
 function updateCardDistances() { /* no cards to update */ }
 
@@ -656,19 +673,7 @@ function initMagnetometer() {
     const buttonsCh = ablyClient.channels.get("buttons");
     buttonsCh.subscribe(msg => {
       const btn = decodeAblyMsg(msg).trim();
-      if (btn === "right") rightScreenMode = (rightScreenMode + 1) % 4;
-      if (btn === "left")  rightScreenMode = (rightScreenMode - 1 + 4) % 4;
-
-      if (rightScreenMode === 0) {
-        compassWrap.style.display = "block";
-        plotWrap.style.display = "none";
-      } else {
-        compassWrap.style.display = "none";
-        plotWrap.style.display = "block";
-        if (rightScreenMode === 1) plotLabel.textContent = "Temperature Plot";
-        if (rightScreenMode === 2) plotLabel.textContent = "Humidity Plot";
-        if (rightScreenMode === 3) plotLabel.textContent = "EMF Plot";
-      }
+      pressButton(btn);
     });
 
     // Wire vibrate publish to radar tap
