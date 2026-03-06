@@ -91,6 +91,7 @@ const plotCtx          = plotCanvas.getContext("2d");
 const plotLabel        = document.getElementById("plot-label");
 const radarWrap        = document.getElementById("radar-wrap");
 
+
 // ─── State ────────────────────────────────────────────────────────────────────
 let smoothHeading    = null;
 let smoothGhostAngle = null;
@@ -395,85 +396,150 @@ function drawPlot() {
   const H = plotCanvas.height = plotCanvas.offsetHeight;
   plotCtx.clearRect(0, 0, W, H);
 
-  // Background
-  plotCtx.fillStyle = "#0c0c14";
+  // ── Background
+  plotCtx.fillStyle = "#080810";
   plotCtx.fillRect(0, 0, W, H);
 
-  // Grid
-  plotCtx.strokeStyle = "rgba(255,255,255,0.05)";
-  plotCtx.lineWidth = 1;
-  plotCtx.beginPath();
-  for(let i=1; i<4; i++) {
-    plotCtx.moveTo(0, H * i/4); plotCtx.lineTo(W, H * i/4);
-    plotCtx.moveTo(W * i/4, 0); plotCtx.lineTo(W * i/4, H);
+  // Subtle scanline texture (CRT feel)
+  for (let y = 0; y < H; y += 4) {
+    plotCtx.fillStyle = "rgba(0,0,0,0.18)";
+    plotCtx.fillRect(0, y, W, 2);
   }
-  plotCtx.stroke();
 
-  let data = [];
+  // ── Colour per mode
+  let data  = [];
   let color = "#fff";
-  if (rightScreenMode === 1) { data = history.temp; color = "#ffaaaa"; }
-  if (rightScreenMode === 2) { data = history.hum;  color = "#aaffaa"; }
-  if (rightScreenMode === 3) { data = history.emf;  color = "#aaaaff"; }
+  let glow  = "rgba(255,255,255,";
+  if (rightScreenMode === 1) { data = history.temp; color = "#ff6b6b"; glow = "rgba(255,80,80,";   }
+  if (rightScreenMode === 2) { data = history.hum;  color = "#6bdfff"; glow = "rgba(80,200,255,";  }
+  if (rightScreenMode === 3) { data = history.emf;  color = "#34ff78"; glow = "rgba(52,255,120,";  }
 
+  // ── Grid
+  for (let i = 1; i < 4; i++) {
+    plotCtx.strokeStyle = i === 2 ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.05)";
+    plotCtx.lineWidth = 1;
+    plotCtx.beginPath();
+    plotCtx.moveTo(0, H * i / 4); plotCtx.lineTo(W, H * i / 4);
+    plotCtx.stroke();
+    plotCtx.strokeStyle = "rgba(255,255,255,0.04)";
+    plotCtx.beginPath();
+    plotCtx.moveTo(W * i / 4, 0); plotCtx.lineTo(W * i / 4, H);
+    plotCtx.stroke();
+  }
+
+  // ── No-data placeholder
   if (data.length < 2) {
-    plotCtx.fillStyle = "rgba(255,255,255,0.3)";
+    plotCtx.fillStyle = glow + "0.4)";
     plotCtx.font = "16px monospace";
     plotCtx.textAlign = "center"; plotCtx.textBaseline = "middle";
-    plotCtx.fillText("Waiting for data...", W/2, H/2);
+    plotCtx.fillText("Waiting for data...", W / 2, H / 2);
     return;
   }
 
-  // Fixed scale 0 to 100
+  // ── Scale
   const minVal = 0;
   let maxVal = 100;
-  
-  // If EMF spikes above 100, let it autoscale up, otherwise keep 100 top
   const actualMax = Math.max(...data);
   if (actualMax > 100) maxVal = actualMax;
-
-  const range = (maxVal - minVal) || 1; // avoid /0
-
-  // Draw Line
-  plotCtx.strokeStyle = color;
-  plotCtx.lineWidth = 3;
-  plotCtx.lineJoin = "round";
-  plotCtx.beginPath();
-
-  const stepX = W / (MAX_HISTORY - 1);
-  const padY = H * 0.15; // 15% top/bottom padding
-  const graphH = H - padY * 2;
-
-  // We map data to right edge, empty space on left if history not full
+  const range   = (maxVal - minVal) || 1;
+  const stepX   = W / (MAX_HISTORY - 1);
+  const padY    = H * 0.15;
+  const graphH  = H - padY * 2;
   const xOffset = W - (data.length - 1) * stepX;
 
-  for (let i = 0; i < data.length; i++) {
-    const norm = (data[i] - minVal) / range;
-    const x = xOffset + i * stepX;
-    const y = H - padY - (norm * graphH);
-    if (i === 0) plotCtx.moveTo(x, y);
-    else         plotCtx.lineTo(x, y);
-  }
-  plotCtx.stroke();
+  // Build point list once
+  const pts = data.map((v, i) => ({
+    x: xOffset + i * stepX,
+    y: H - padY - ((v - minVal) / range) * graphH
+  }));
 
-  // Highlight latest point
-  const lastY = H - padY - (((data[data.length-1] - minVal) / range) * graphH);
-  plotCtx.fillStyle = color;
+  // Helper: draw smooth quadratic path through pts
+  function drawPath() {
+    plotCtx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) {
+      const mx = (pts[i-1].x + pts[i].x) / 2;
+      const my = (pts[i-1].y + pts[i].y) / 2;
+      plotCtx.quadraticCurveTo(pts[i-1].x, pts[i-1].y, mx, my);
+    }
+    plotCtx.lineTo(pts[pts.length-1].x, pts[pts.length-1].y);
+  }
+
+  // ── Area fill (gradient under curve)
+  const areaGrad = plotCtx.createLinearGradient(0, padY, 0, H - padY);
+  areaGrad.addColorStop(0,   glow + "0.30)");
+  areaGrad.addColorStop(0.5, glow + "0.08)");
+  areaGrad.addColorStop(1,   glow + "0.00)");
   plotCtx.beginPath();
-  plotCtx.arc(W, lastY, 5, 0, Math.PI*2);
+  plotCtx.moveTo(pts[0].x, H - padY);
+  plotCtx.lineTo(pts[0].x, pts[0].y);
+  drawPath();
+  plotCtx.lineTo(pts[pts.length-1].x, H - padY);
+  plotCtx.closePath();
+  plotCtx.fillStyle = areaGrad;
   plotCtx.fill();
 
-  // Axis Labels
-  plotCtx.fillStyle = "rgba(255,255,255,0.4)";
-  plotCtx.font = "12px monospace";
-  plotCtx.textAlign = "left";
-  plotCtx.fillText(maxVal.toFixed(1), 8, padY);
-  plotCtx.fillText(minVal.toFixed(1), 8, H - padY);
+  // ── Glow pass
+  plotCtx.save();
+  plotCtx.shadowColor = color;
+  plotCtx.shadowBlur  = 20;
+  plotCtx.strokeStyle = glow + "0.55)";
+  plotCtx.lineWidth   = 6;
+  plotCtx.lineJoin    = "round";
+  plotCtx.lineCap     = "round";
+  plotCtx.beginPath();
+  drawPath();
+  plotCtx.stroke();
+  plotCtx.restore();
+
+  // ── Crisp line
+  plotCtx.strokeStyle = color;
+  plotCtx.lineWidth   = 2.5;
+  plotCtx.lineJoin    = "round";
+  plotCtx.lineCap     = "round";
+  plotCtx.beginPath();
+  drawPath();
+  plotCtx.stroke();
+
+  // ── Latest-point dot + halo
+  const lx = pts[pts.length - 1].x;
+  const ly = pts[pts.length - 1].y;
+  const halo = plotCtx.createRadialGradient(lx, ly, 0, lx, ly, 20);
+  halo.addColorStop(0, glow + "0.5)");
+  halo.addColorStop(1, glow + "0.0)");
+  plotCtx.beginPath();
+  plotCtx.arc(lx, ly, 20, 0, Math.PI * 2);
+  plotCtx.fillStyle = halo;
+  plotCtx.fill();
+  plotCtx.save();
+  plotCtx.shadowColor = color;
+  plotCtx.shadowBlur  = 14;
+  plotCtx.beginPath();
+  plotCtx.arc(lx, ly, 5, 0, Math.PI * 2);
+  plotCtx.fillStyle = "#fff";
+  plotCtx.fill();
+  plotCtx.restore();
+
+  // ── Axis labels
+  const latestVal = data[data.length - 1];
+  plotCtx.textAlign    = "right";
+  plotCtx.textBaseline = "middle";
+  plotCtx.font         = "bold 22px monospace";
+  plotCtx.fillStyle    = color;
+  plotCtx.fillText(latestVal.toFixed(1), lx - 10, ly - 20);
+
+  plotCtx.font         = "11px monospace";
+  plotCtx.fillStyle    = "rgba(255,255,255,0.3)";
+  plotCtx.textAlign    = "left";
+  plotCtx.textBaseline = "top";
+  plotCtx.fillText(maxVal.toFixed(0), 6, padY + 2);
+  plotCtx.textBaseline = "bottom";
+  plotCtx.fillText(minVal.toFixed(0), 6, H - padY - 2);
 }
 
 // ─── Render loop ──────────────────────────────────────────────────────────────
 function renderLoop() {
   if (rightScreenMode === 0) drawCompass();
-  else                       drawPlot();
+  else drawPlot();
   drawRadar();
   requestAnimationFrame(renderLoop);
 }
@@ -502,16 +568,11 @@ document.addEventListener("keydown", e => {
 function pressButton(btn) {
   if (btn === "right") rightScreenMode = (rightScreenMode + 1) % 4;
   if (btn === "left")  rightScreenMode = (rightScreenMode - 1 + 4) % 4;
-  if (rightScreenMode === 0) {
-    compassWrap.style.display = "block";
-    plotWrap.style.display = "none";
-  } else {
-    compassWrap.style.display = "none";
-    plotWrap.style.display = "block";
-    if (rightScreenMode === 1) plotLabel.textContent = "Temperature Plot";
-    if (rightScreenMode === 2) plotLabel.textContent = "Humidity Plot";
-    if (rightScreenMode === 3) plotLabel.textContent = "EMF Plot";
-  }
+  compassWrap.style.display = rightScreenMode === 0 ? "block" : "none";
+  plotWrap.style.display    = rightScreenMode >= 1 ? "block" : "none";
+  if (rightScreenMode === 1) plotLabel.textContent = "Temperature Plot";
+  if (rightScreenMode === 2) plotLabel.textContent = "Humidity Plot";
+  if (rightScreenMode === 3) plotLabel.textContent = "EMF Plot";
 }
 
 function updateCardDistances() { /* no cards to update */ }

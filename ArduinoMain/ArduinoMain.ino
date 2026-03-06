@@ -9,16 +9,16 @@
 
 #define ON_OFF_SWITCH_PIN 2
 #define TEMPERATURE_HUMIDITY 10
-#define VIBRATOR_1 4   // D4 → GPIO4
-#define VIBRATOR_2 7   // D7 → GPIO7
+#define VIBRATOR_1 4   
+#define VIBRATOR_2 11  
 
-// #define LED_PIN        13  // moved from D11 (D11 now used for encoder DT)
+#define LED_PIN        8   // D8 → status/vibration LED
 #define DHTTYPE        DHT11
 #define EMF_PIN        19  // KY-035 Hall Effect sensor → A2/D19
 
 // ── Grove Dual Button ──────────────────────────────
 #define BUTTON_LEFT_PIN  13 // white wire
-#define BUTTON_RIGHT_PIN 5  // yellow wire (moved from D12 to avoid encoder conflict)
+#define BUTTON_RIGHT_PIN 12  
 
 int lastBtnLeft  = HIGH;
 int lastBtnRight = HIGH;
@@ -26,8 +26,8 @@ unsigned long lastBtnLeftMs  = 0;
 unsigned long lastBtnRightMs = 0;
 
 // ── Grove Encoder ───────────────────────────────
-#define ENCODER_CLK 12  // white wire → D12
-#define ENCODER_DT  11  // yellow wire → D11
+#define ENCODER_CLK 7  
+#define ENCODER_DT  4  
 
 volatile int encoderState = 0;      // tracks previous state for noise rejection
 volatile int encoderDelta = 0;      // +1 = CW, -1 = CCW
@@ -83,13 +83,18 @@ PubSubClient     client(secureClient);
 void vibratorOn()  { digitalWrite(VIBRATOR_1, HIGH); digitalWrite(VIBRATOR_2, HIGH); }
 void vibratorOff() { digitalWrite(VIBRATOR_1, LOW);  digitalWrite(VIBRATOR_2, LOW);  }
 
-// Full-power vibration for 1 second
+// Full-power vibration for 1 second with LED blinking in sync
 void doVibrate() {
-  digitalWrite(VIBRATOR_1, HIGH);
-  digitalWrite(VIBRATOR_2, HIGH);
-  delay(1000);
-  digitalWrite(VIBRATOR_1, LOW);
-  digitalWrite(VIBRATOR_2, LOW);
+  for (int i = 0; i < 5; i++) {
+    digitalWrite(VIBRATOR_1, HIGH);
+    digitalWrite(VIBRATOR_2, HIGH);
+    digitalWrite(LED_PIN, HIGH);
+    delay(100);
+    digitalWrite(VIBRATOR_1, LOW);
+    digitalWrite(VIBRATOR_2, LOW);
+    digitalWrite(LED_PIN, LOW);
+    delay(100);
+  }
 }
 
 // ---- MQTT incoming message callback ----
@@ -131,7 +136,7 @@ void connectAbly() {
 // ---- Setup ----
 void setup() {
   pinMode(ON_OFF_SWITCH_PIN, INPUT_PULLUP);
-  // pinMode(LED_PIN,   OUTPUT);
+  pinMode(LED_PIN, OUTPUT);
   pinMode(VIBRATOR_1, OUTPUT);
   pinMode(VIBRATOR_2, OUTPUT);
 
@@ -200,9 +205,9 @@ void loop() {
   // Switch: controls LED (commented out); returns early (no sensor data) when OFF
   int switchState = digitalRead(ON_OFF_SWITCH_PIN);
   if (switchState == LOW) {
-    // digitalWrite(LED_PIN, HIGH);
+    digitalWrite(LED_PIN, HIGH);
   } else {
-    // digitalWrite(LED_PIN, LOW);
+    digitalWrite(LED_PIN, LOW);
     return;
   }
 
