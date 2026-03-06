@@ -90,7 +90,10 @@ const plotCanvas       = document.getElementById("plot-canvas");
 const plotCtx          = plotCanvas.getContext("2d");
 const plotLabel        = document.getElementById("plot-label");
 const radarWrap        = document.getElementById("radar-wrap");
-
+const freqWrap         = document.getElementById("freq-wrap");
+const freqCanvas       = document.getElementById("freq-canvas");
+const freqCtx          = freqCanvas.getContext("2d");
+const freqLabel        = document.getElementById("freq-label");
 
 // ─── State ────────────────────────────────────────────────────────────────────
 let smoothHeading    = null;
@@ -396,149 +399,185 @@ function drawPlot() {
   const H = plotCanvas.height = plotCanvas.offsetHeight;
   plotCtx.clearRect(0, 0, W, H);
 
-  // ── Background
-  plotCtx.fillStyle = "#080810";
+  // Background
+  plotCtx.fillStyle = "#0c0c14";
   plotCtx.fillRect(0, 0, W, H);
 
-  // Subtle scanline texture (CRT feel)
-  for (let y = 0; y < H; y += 4) {
-    plotCtx.fillStyle = "rgba(0,0,0,0.18)";
-    plotCtx.fillRect(0, y, W, 2);
+  // Grid
+  plotCtx.strokeStyle = "rgba(255,255,255,0.05)";
+  plotCtx.lineWidth = 1;
+  plotCtx.beginPath();
+  for(let i=1; i<4; i++) {
+    plotCtx.moveTo(0, H * i/4); plotCtx.lineTo(W, H * i/4);
+    plotCtx.moveTo(W * i/4, 0); plotCtx.lineTo(W * i/4, H);
   }
+  plotCtx.stroke();
 
-  // ── Colour per mode
-  let data  = [];
+  let data = [];
   let color = "#fff";
-  let glow  = "rgba(255,255,255,";
-  if (rightScreenMode === 1) { data = history.temp; color = "#ff6b6b"; glow = "rgba(255,80,80,";   }
-  if (rightScreenMode === 2) { data = history.hum;  color = "#6bdfff"; glow = "rgba(80,200,255,";  }
-  if (rightScreenMode === 3) { data = history.emf;  color = "#34ff78"; glow = "rgba(52,255,120,";  }
+  if (rightScreenMode === 1) { data = history.temp; color = "#ffaaaa"; }
+  if (rightScreenMode === 2) { data = history.hum;  color = "#aaffaa"; }
+  if (rightScreenMode === 3) { data = history.emf;  color = "#aaaaff"; }
 
-  // ── Grid
-  for (let i = 1; i < 4; i++) {
-    plotCtx.strokeStyle = i === 2 ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.05)";
-    plotCtx.lineWidth = 1;
-    plotCtx.beginPath();
-    plotCtx.moveTo(0, H * i / 4); plotCtx.lineTo(W, H * i / 4);
-    plotCtx.stroke();
-    plotCtx.strokeStyle = "rgba(255,255,255,0.04)";
-    plotCtx.beginPath();
-    plotCtx.moveTo(W * i / 4, 0); plotCtx.lineTo(W * i / 4, H);
-    plotCtx.stroke();
-  }
-
-  // ── No-data placeholder
   if (data.length < 2) {
-    plotCtx.fillStyle = glow + "0.4)";
+    plotCtx.fillStyle = "rgba(255,255,255,0.3)";
     plotCtx.font = "16px monospace";
     plotCtx.textAlign = "center"; plotCtx.textBaseline = "middle";
-    plotCtx.fillText("Waiting for data...", W / 2, H / 2);
+    plotCtx.fillText("Waiting for data...", W/2, H/2);
     return;
   }
 
-  // ── Scale
+  // Fixed scale 0 to 100
   const minVal = 0;
   let maxVal = 100;
+  
+  // If EMF spikes above 100, let it autoscale up, otherwise keep 100 top
   const actualMax = Math.max(...data);
   if (actualMax > 100) maxVal = actualMax;
-  const range   = (maxVal - minVal) || 1;
-  const stepX   = W / (MAX_HISTORY - 1);
-  const padY    = H * 0.15;
-  const graphH  = H - padY * 2;
+
+  const range = (maxVal - minVal) || 1; // avoid /0
+
+  // Draw Line
+  plotCtx.strokeStyle = color;
+  plotCtx.lineWidth = 3;
+  plotCtx.lineJoin = "round";
+  plotCtx.beginPath();
+
+  const stepX = W / (MAX_HISTORY - 1);
+  const padY = H * 0.15; // 15% top/bottom padding
+  const graphH = H - padY * 2;
+
+  // We map data to right edge, empty space on left if history not full
   const xOffset = W - (data.length - 1) * stepX;
 
-  // Build point list once
-  const pts = data.map((v, i) => ({
-    x: xOffset + i * stepX,
-    y: H - padY - ((v - minVal) / range) * graphH
-  }));
+  for (let i = 0; i < data.length; i++) {
+    const norm = (data[i] - minVal) / range;
+    const x = xOffset + i * stepX;
+    const y = H - padY - (norm * graphH);
+    if (i === 0) plotCtx.moveTo(x, y);
+    else         plotCtx.lineTo(x, y);
+  }
+  plotCtx.stroke();
 
-  // Helper: draw smooth quadratic path through pts
-  function drawPath() {
-    plotCtx.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) {
-      const mx = (pts[i-1].x + pts[i].x) / 2;
-      const my = (pts[i-1].y + pts[i].y) / 2;
-      plotCtx.quadraticCurveTo(pts[i-1].x, pts[i-1].y, mx, my);
-    }
-    plotCtx.lineTo(pts[pts.length-1].x, pts[pts.length-1].y);
+  // Highlight latest point
+  const lastY = H - padY - (((data[data.length-1] - minVal) / range) * graphH);
+  plotCtx.fillStyle = color;
+  plotCtx.beginPath();
+  plotCtx.arc(W, lastY, 5, 0, Math.PI*2);
+  plotCtx.fill();
+
+  // Axis Labels
+  plotCtx.fillStyle = "rgba(255,255,255,0.4)";
+  plotCtx.font = "12px monospace";
+  plotCtx.textAlign = "left";
+  plotCtx.fillText(maxVal.toFixed(1), 8, padY);
+  plotCtx.fillText(minVal.toFixed(1), 8, H - padY);
+}
+
+// ─── Microphone frequency analyser ────────────────────────────────────────────
+let micAnalyser   = null;
+let micDataArray  = null;
+let micInitiated  = false;
+
+function initMic() {
+  if (micInitiated) return;
+  micInitiated = true;
+  navigator.mediaDevices.getUserMedia({ audio: true, video: false })
+    .then(stream => {
+      // Reuse the shared AudioContext created for sonar if available
+      const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) audioCtx = ctx;
+      if (ctx.state === "suspended") ctx.resume();
+      const source   = ctx.createMediaStreamSource(stream);
+      micAnalyser    = ctx.createAnalyser();
+      micAnalyser.fftSize = 256;
+      micAnalyser.smoothingTimeConstant = 0.75;
+      source.connect(micAnalyser);
+      micDataArray = new Uint8Array(micAnalyser.frequencyBinCount);
+    })
+    .catch(e => {
+      freqLabel.textContent = "Mic access denied";
+      console.warn("Mic error:", e);
+    });
+}
+
+function drawFreq() {
+  if (rightScreenMode !== 4) return;
+  const W = freqCanvas.width  = freqCanvas.offsetWidth;
+  const H = freqCanvas.height = freqCanvas.offsetHeight;
+  freqCtx.clearRect(0, 0, W, H);
+  freqCtx.fillStyle = "#000a05";
+  freqCtx.fillRect(0, 0, W, H);
+
+  // Grid lines
+  freqCtx.strokeStyle = "rgba(52,255,120,.08)";
+  freqCtx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    freqCtx.beginPath();
+    freqCtx.moveTo(0, H * i / 4);
+    freqCtx.lineTo(W, H * i / 4);
+    freqCtx.stroke();
   }
 
-  // ── Area fill (gradient under curve)
-  const areaGrad = plotCtx.createLinearGradient(0, padY, 0, H - padY);
-  areaGrad.addColorStop(0,   glow + "0.30)");
-  areaGrad.addColorStop(0.5, glow + "0.08)");
-  areaGrad.addColorStop(1,   glow + "0.00)");
-  plotCtx.beginPath();
-  plotCtx.moveTo(pts[0].x, H - padY);
-  plotCtx.lineTo(pts[0].x, pts[0].y);
-  drawPath();
-  plotCtx.lineTo(pts[pts.length-1].x, H - padY);
-  plotCtx.closePath();
-  plotCtx.fillStyle = areaGrad;
-  plotCtx.fill();
+  if (!micAnalyser || !micDataArray) {
+    freqCtx.fillStyle = "rgba(180,210,55,.35)";
+    freqCtx.font = "16px monospace";
+    freqCtx.textAlign = "center";
+    freqCtx.textBaseline = "middle";
+    freqCtx.fillText("Waiting for microphone…", W / 2, H / 2);
+    return;
+  }
 
-  // ── Glow pass
-  plotCtx.save();
-  plotCtx.shadowColor = color;
-  plotCtx.shadowBlur  = 20;
-  plotCtx.strokeStyle = glow + "0.55)";
-  plotCtx.lineWidth   = 6;
-  plotCtx.lineJoin    = "round";
-  plotCtx.lineCap     = "round";
-  plotCtx.beginPath();
-  drawPath();
-  plotCtx.stroke();
-  plotCtx.restore();
+  micAnalyser.getByteFrequencyData(micDataArray);
 
-  // ── Crisp line
-  plotCtx.strokeStyle = color;
-  plotCtx.lineWidth   = 2.5;
-  plotCtx.lineJoin    = "round";
-  plotCtx.lineCap     = "round";
-  plotCtx.beginPath();
-  drawPath();
-  plotCtx.stroke();
+  const bins    = micDataArray.length;
+  const padX    = 8;
+  const barW    = Math.max(2, (W - padX * 2) / bins - 1);
+  const gap     = Math.max(1, (W - padX * 2) / bins - barW);
+  const GREEN   = "#B4D237";
+  const GREEN_D = "rgba(180,210,55,.35)";
 
-  // ── Latest-point dot + halo
-  const lx = pts[pts.length - 1].x;
-  const ly = pts[pts.length - 1].y;
-  const halo = plotCtx.createRadialGradient(lx, ly, 0, lx, ly, 20);
-  halo.addColorStop(0, glow + "0.5)");
-  halo.addColorStop(1, glow + "0.0)");
-  plotCtx.beginPath();
-  plotCtx.arc(lx, ly, 20, 0, Math.PI * 2);
-  plotCtx.fillStyle = halo;
-  plotCtx.fill();
-  plotCtx.save();
-  plotCtx.shadowColor = color;
-  plotCtx.shadowBlur  = 14;
-  plotCtx.beginPath();
-  plotCtx.arc(lx, ly, 5, 0, Math.PI * 2);
-  plotCtx.fillStyle = "#fff";
-  plotCtx.fill();
-  plotCtx.restore();
+  for (let i = 0; i < bins; i++) {
+    const val    = micDataArray[i]; // 0–255
+    const barH   = (val / 255) * (H - 20);
+    const x      = padX + i * (barW + gap);
+    const y      = H - barH;
 
-  // ── Axis labels
-  const latestVal = data[data.length - 1];
-  plotCtx.textAlign    = "right";
-  plotCtx.textBaseline = "middle";
-  plotCtx.font         = "bold 22px monospace";
-  plotCtx.fillStyle    = color;
-  plotCtx.fillText(latestVal.toFixed(1), lx - 10, ly - 20);
+    // Bar gradient: bright green at top, dim at bottom
+    const grad = freqCtx.createLinearGradient(0, y, 0, H);
+    grad.addColorStop(0, GREEN);
+    grad.addColorStop(1, GREEN_D);
+    freqCtx.fillStyle = grad;
+    freqCtx.fillRect(x, y, barW, barH);
 
-  plotCtx.font         = "11px monospace";
-  plotCtx.fillStyle    = "rgba(255,255,255,0.3)";
-  plotCtx.textAlign    = "left";
-  plotCtx.textBaseline = "top";
-  plotCtx.fillText(maxVal.toFixed(0), 6, padY + 2);
-  plotCtx.textBaseline = "bottom";
-  plotCtx.fillText(minVal.toFixed(0), 6, H - padY - 2);
+    // Peak dot
+    if (val > 20) {
+      freqCtx.fillStyle = "#fff";
+      freqCtx.fillRect(x, y - 2, barW, 2);
+    }
+  }
+
+  // Frequency axis labels (Hz)
+  const nyquist   = (audioCtx && audioCtx.sampleRate) ? audioCtx.sampleRate / 2 : 22050;
+  const labelFreqs = [250, 500, 1000, 2000, 4000, 8000];
+  freqCtx.fillStyle   = "rgba(180,210,55,.5)";
+  freqCtx.font        = "10px monospace";
+  freqCtx.textAlign   = "center";
+  freqCtx.textBaseline = "bottom";
+  labelFreqs.forEach(f => {
+    const x = padX + (f / nyquist) * (W - padX * 2);
+    if (x < W - 20) {
+      freqCtx.fillText(f >= 1000 ? (f/1000) + "k" : f, x, H);
+      freqCtx.strokeStyle = "rgba(180,210,55,.15)";
+      freqCtx.beginPath(); freqCtx.moveTo(x, 0); freqCtx.lineTo(x, H - 12); freqCtx.stroke();
+    }
+  });
 }
 
 // ─── Render loop ──────────────────────────────────────────────────────────────
 function renderLoop() {
   if (rightScreenMode === 0) drawCompass();
+  else if (rightScreenMode === 4) drawFreq();
   else drawPlot();
   drawRadar();
   requestAnimationFrame(renderLoop);
@@ -566,13 +605,15 @@ document.addEventListener("keydown", e => {
 
 // Shared button-press handler (called from Ably + keyboard)
 function pressButton(btn) {
-  if (btn === "right") rightScreenMode = (rightScreenMode + 1) % 4;
-  if (btn === "left")  rightScreenMode = (rightScreenMode - 1 + 4) % 4;
+  if (btn === "right") rightScreenMode = (rightScreenMode + 1) % 5;
+  if (btn === "left")  rightScreenMode = (rightScreenMode - 1 + 5) % 5;
   compassWrap.style.display = rightScreenMode === 0 ? "block" : "none";
-  plotWrap.style.display    = rightScreenMode >= 1 ? "block" : "none";
+  plotWrap.style.display    = (rightScreenMode >= 1 && rightScreenMode <= 3) ? "block" : "none";
+  freqWrap.style.display    = rightScreenMode === 4 ? "block" : "none";
   if (rightScreenMode === 1) plotLabel.textContent = "Temperature Plot";
   if (rightScreenMode === 2) plotLabel.textContent = "Humidity Plot";
   if (rightScreenMode === 3) plotLabel.textContent = "EMF Plot";
+  if (rightScreenMode === 4) initMic(); // start mic on first switch
 }
 
 function updateCardDistances() { /* no cards to update */ }
