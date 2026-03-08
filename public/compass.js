@@ -3,67 +3,71 @@ const GHOSTS = [
   {
     id: 1, name: "Ghost #1", subtitle: "Loc. 46.0070, 8.9417",
     lat: 46.0069733, lng: 8.9416655,
-    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=C876M04a0ocL9PD1kC7obg&yaw=6.33&pitch=23.28",
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=C876M04a0ocL9PD1kC7obg&yaw=354.5324596328963&pitch=18.053470232479228",
+    zoom: "3a",
     emoji: "👻"
   },
   {
     id: 2, name: "Ghost #2", subtitle: "Loc. 46.0060, 8.9622",
     lat: 46.0059688, lng: 8.9621567,
-    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=EEemGWDN4jnh66SYy3RPtQ&yaw=168.82&pitch=0",
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=EEemGWDN4jnh66SYy3RPtQ&yaw=140.0655797494291&pitch=3.9945959196673186",
+    zoom: "3a",
     emoji: "👻"
   },
   {
     id: 3, name: "Ghost #3", subtitle: "Loc. 46.0035, 8.9532",
     lat: 46.0035446, lng: 8.9531922,
-    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=pbKP7orCwXQjdpk4cE57XA&yaw=114.02&pitch=10.80",
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=pbKP7orCwXQjdpk4cE57XA&yaw=135.65295637333423&pitch=12.132150690253638",
+    zoom: "3a",
     emoji: "👻"
   },
   {
     id: 4, name: "Ghost #4", subtitle: "Lugano",
     lat: 46.0072439, lng: 8.9569184,
-    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=GBseE__rWjpYAsvOirv2Yg&yaw=60.87&pitch=11.73",
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=GBseE__rWjpYAsvOirv2Yg&yaw=45.84323026450014&pitch=17.05451745878551",
+    zoom: "3a",
     emoji: "👻"
   },
   {
     id: 5, name: "Ghost #5", subtitle: "MANOR Lugano A",
     lat: 46.0053068, lng: 8.9507561,
-    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=MENV8Va9cWJ0Ky1qcApbWg&yaw=91.50&pitch=30.36",
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=MENV8Va9cWJ0Ky1qcApbWg&yaw=74.63102997028348&pitch=17.59917495295838",
+    zoom: "3a",
     emoji: "👻"
   },
   {
     id: 6, name: "Ghost #6", subtitle: "MANOR Lugano B",
     lat: 46.005871, lng: 8.9507157,
-    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=b8nkygchB692WVfsDJxaDg&yaw=27.81&pitch=21.06",
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=b8nkygchB692WVfsDJxaDg&yaw=11.75337935405552&pitch=15.149408169572837",
+    zoom: "3a",
     emoji: "👻"
   },
   {
     id: 7, name: "Ghost #7", subtitle: "Loc. 45.9911, 8.9491",
     lat: 45.9910583, lng: 8.9491009,
-    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=glcYjfi_YOEhVGnz1wA6-Q&yaw=227.69&pitch=4.03",
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=glcYjfi_YOEhVGnz1wA6-Q&yaw=240.5050549957345&pitch=12.450853775952496",
+    zoom: "3a",
     emoji: "👻"
   },
   {
     id: 8, name: "Ghost #8", subtitle: "Loc. 46.0008, 8.9498",
     lat: 46.0008077, lng: 8.9497536,
-    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=MQkGJ4JfSJMOfrxChw3L5g&yaw=81.62&pitch=-4.83",
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=MQkGJ4JfSJMOfrxChw3L5g&yaw=127.41083628157409&pitch=8.834510422305726",
+    zoom: "3a",
     emoji: "👻"
   },
   {
-    id: 9, name: "Ghost #9", subtitle: "Loc. 46.0015, 8.9499",
-    lat: 46.0015176, lng: 8.9499249,
-    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=s-EOf1nOnyEjfN5p9cEcSg&yaw=128.85&pitch=15.01",
-    emoji: "👻"
-  },
-  {
-    id: 10, name: "Ghost #10", subtitle: "Loc. 46.0115, 8.9550",
+    id: 9, name: "Ghost #9", subtitle: "Loc. 46.0115, 8.9550",
     lat: 46.0115374, lng: 8.9549663,
-    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=2ELPizgumNk6EbUdo6jYvw&yaw=336.39&pitch=17.18",
+    preview: "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?cb_client=maps_sv.tactile&w=600&h=400&panoid=2ELPizgumNk6EbUdo6jYvw&yaw=341.10362177751983&pitch=18.93785140984687",
+    zoom: "3a",
     emoji: "👻"
   },
   {
-    id: 11, name: "Ghost #11", subtitle: "Saceba, Morbio Inferiore",
+    id: 10, name: "Ghost #10", subtitle: "Saceba, Morbio Inferiore",
     lat: 45.8550783, lng: 9.012394,
-    preview: "https://lh3.googleusercontent.com/gpms-cs-s/AFfmt2YbJ9ClQ3dCbRo8FOvFRn4kiBJHg7_ZycefX1Z_RI6aJkUAbAXb8AtY95ea8bxLAXo054ESWhT7960JAC0PJV4YH8GQMyMgX2QCFGwikEWKWWsN3qCvHpcX-2iGNyR4ImB4_qHEvg=w600-h400-k-no-pi-3.92-ya30.94-ro0-fo100",
+    preview: "https://lh3.googleusercontent.com/gpms-cs-s/AFfmt2YbJ9ClQ3dCbRo8FOvFRn4kiBJHg7_ZycefX1Z_RI6aJkUAbAXb8AtY95ea8bxLAXo054ESWhT7960JAC0PJV4YH8GQMyMgX2QCFGwikEWKWWsN3qCvHpcX-2iGNyR4ImB4_qHEvg=w600-h400-k-no-pi-17.311609617833597-ya23.18947305678364-ro0-fo100",
+    zoom: "3a",
     emoji: "👻"
   }
 ];
