@@ -108,6 +108,7 @@ let ghostBlipX       = null;  // frozen canvas X when swept
 let ghostBlipY       = null;  // frozen canvas Y when swept
 let compassActive    = false;
 let isPowerOn        = false;  // Power state: default OFF
+let hasReceivedSignal = false; // Track if we've received any signal from socket
 let radarMode        = 0;  // 0 = sweep radar, 1 = direction arrow
 
 // ─── Audio: Web Audio API (reliable on mobile) ───────────────────────────────
@@ -619,18 +620,21 @@ function drawPlot() {
   const H = plotCanvas.height = plotCanvas.offsetHeight;
   plotCtx.clearRect(0, 0, W, H);
 
-  // Background
-  plotCtx.fillStyle = "#0c0c14";
+  // Background - pure black
+  plotCtx.fillStyle = "#000000";
   plotCtx.fillRect(0, 0, W, H);
 
-  // Grid
-  plotCtx.strokeStyle = "rgba(255,255,255,0.05)";
-  plotCtx.lineWidth = 1;
+  // Axis lines (left and bottom)
+  plotCtx.strokeStyle = "#ffffff";
+  plotCtx.lineWidth = 2;
+  const padY = H * 0.15; // 15% top/bottom padding
+  const padX = 40; // left padding for axis
   plotCtx.beginPath();
-  for(let i=1; i<4; i++) {
-    plotCtx.moveTo(0, H * i/4); plotCtx.lineTo(W, H * i/4);
-    plotCtx.moveTo(W * i/4, 0); plotCtx.lineTo(W * i/4, H);
-  }
+  // Left axis
+  plotCtx.moveTo(padX, padY);
+  plotCtx.lineTo(padX, H - padY);
+  // Bottom axis
+  plotCtx.lineTo(W - 10, H - padY);
   plotCtx.stroke();
 
   let data = [];
@@ -669,7 +673,6 @@ function drawPlot() {
   plotCtx.beginPath();
 
   const stepX = W / (MAX_HISTORY - 1);
-  const padY = H * 0.15; // 15% top/bottom padding
   const graphH = H - padY * 2;
 
   // We map data to right edge, empty space on left if history not full
@@ -677,7 +680,7 @@ function drawPlot() {
 
   for (let i = 0; i < data.length; i++) {
     const norm = (data[i] - minVal) / range;
-    const x = xOffset + i * stepX;
+    const x = padX + (xOffset - padX + i * stepX);
     const y = H - padY - (norm * graphH);
     if (i === 0) plotCtx.moveTo(x, y);
     else         plotCtx.lineTo(x, y);
@@ -688,16 +691,17 @@ function drawPlot() {
   const lastY = H - padY - (((data[data.length-1] - minVal) / range) * graphH);
   plotCtx.fillStyle = color;
   plotCtx.beginPath();
-  plotCtx.arc(W, lastY, rightScreenMode === 3 ? 6 : 5, 0, Math.PI*2);
+  plotCtx.arc(W - 10, lastY, rightScreenMode === 3 ? 6 : 5, 0, Math.PI*2);
   plotCtx.fill();
   plotCtx.restore();
 
-  // Axis Labels
-  plotCtx.fillStyle = "rgba(255,255,255,0.4)";
-  plotCtx.font = "12px monospace";
+  // Axis Labels - green and visible, positioned after y-axis
+  plotCtx.fillStyle = "#00ff00";
+  plotCtx.font = "bold 14px monospace";
   plotCtx.textAlign = "left";
-  plotCtx.fillText(maxVal.toFixed(1), 8, padY);
-  plotCtx.fillText(minVal.toFixed(1), 8, H - padY);
+  plotCtx.textBaseline = "middle";
+  plotCtx.fillText(maxVal.toFixed(1), padX + 8, padY);
+  plotCtx.fillText(minVal.toFixed(1), padX + 8, H - padY);
 }
 
 // ─── Render loop ──────────────────────────────────────────────────────────────
@@ -927,6 +931,16 @@ function initMagnetometer() {
   const humEl  = document.getElementById("humidity-value");
   fetch("/api/token").then(r => r.json()).then(tr => {
     const ablyClient = new Ably.Realtime({ authCallback: (p, cb) => cb(null, tr) });
+    
+    // Auto power-on when first signal is received
+    const autoPowerOnOnce = () => {
+      if (!hasReceivedSignal && !isPowerOn) {
+        hasReceivedSignal = true;
+        console.log("Signal detected - auto power ON");
+        togglePower();
+      }
+    };
+    
     const decodeAblyMsg = (msg) => {
       if (typeof msg.data === "string") return msg.data;
       if (msg.data instanceof ArrayBuffer || msg.data instanceof Uint8Array) {
@@ -937,6 +951,7 @@ function initMagnetometer() {
 
     const motionCh = ablyClient.channels.get("motion");
     motionCh.subscribe(msg => {
+      autoPowerOnOnce();
       let data;
       try { data = JSON.parse(decodeAblyMsg(msg)); } catch { return; }
       if (data.temp !== undefined) {
@@ -957,6 +972,7 @@ function initMagnetometer() {
     let lastEncoderTime = 0;
     const encoderCh = ablyClient.channels.get("encoder");
     encoderCh.subscribe(msg => {
+      autoPowerOnOnce();
       const now = Date.now();
       if (now - lastEncoderTime < 150) return;  // Debounce: ignore rapid successive messages
       lastEncoderTime = now;
@@ -969,6 +985,7 @@ function initMagnetometer() {
     // Dual Button: toggle right screen modes
     const buttonsCh = ablyClient.channels.get("buttons");
     buttonsCh.subscribe(msg => {
+      autoPowerOnOnce();
       const btn = decodeAblyMsg(msg).trim();
       pressButton(btn);
     });
@@ -976,6 +993,7 @@ function initMagnetometer() {
     // Power control: receive on/off signals from Arduino
     const powerCh = ablyClient.channels.get("power");
     powerCh.subscribe(msg => {
+      autoPowerOnOnce();
       const cmd = decodeAblyMsg(msg).trim().toLowerCase();
       if (cmd === "on" || cmd === "off" || cmd === "power:on" || cmd === "power:off") {
         pressButton("center");

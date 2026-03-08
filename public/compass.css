@@ -182,6 +182,7 @@ html, body {
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
   display: block; /* overridden by inline style when hidden */
+  overflow: hidden;
 }
 #compass-canvas, #plot-canvas {
   position:absolute;
@@ -204,10 +205,14 @@ html, body {
 .plot-label {
   position:absolute;
   bottom:8px; left:50%; transform:translateX(-50%);
-  font-size:1.65rem; color:rgba(200,200,255,.7);
+  font-size:1.65rem; color:#00ff00;
   font-family: 'Roboto', sans-serif;
   pointer-events:none;
   white-space:nowrap;
+  max-width: 60%;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: clip;
 }
 
 /* ── Navigation arrows ───────────────────────────── */
