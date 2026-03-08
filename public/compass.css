@@ -7,7 +7,7 @@ html, body {
   overflow: hidden;
   background: #000;
   color: #B7B4AC;
-  font-family: 'Inter', 'Courier New', monospace;
+  font-family: 'Roboto', sans-serif;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -84,7 +84,7 @@ html, body {
   font-size:1.65rem; font-weight:600; color:#7b8cff;
   background:rgba(0,0,0,.65); border:1px solid rgba(123,140,255,.25);
   border-radius:20px; padding:3px 9px;
-  font-family:system-ui,sans-serif;
+  font-family: 'Roboto', sans-serif;
   z-index:10;
   pointer-events:none;
 }
@@ -106,7 +106,7 @@ html, body {
 .overlay-ghost-name {
   position: absolute;
   bottom: 16px; left: 16px; right: 16px;
-  font-family: system-ui, sans-serif;
+  font-family: 'Roboto', sans-serif;
   font-size: 2.25rem; font-weight: 600;
   color: #e0e0e0;
   background: rgba(0,0,0,.7);
@@ -151,7 +151,7 @@ html, body {
   position:absolute;
   bottom:8px; left:50%; transform:translateX(-50%);
   font-size:1.65rem; color:rgba(228,228,43,.4);
-  font-family:system-ui,sans-serif;
+  font-family: 'Roboto', sans-serif;
   pointer-events:none;
   white-space:nowrap;
 }
@@ -160,7 +160,7 @@ html, body {
   flex-shrink:0;
   font-size:1.8rem; color:#b06eff;
   text-align:center;
-  font-family:system-ui,sans-serif;
+  font-family: 'Roboto', sans-serif;
   font-variant-numeric:tabular-nums;
   padding:6px 4px;
 }
@@ -184,7 +184,7 @@ html, body {
   position:absolute;
   bottom:8px; left:50%; transform:translateX(-50%);
   font-size:1.65rem; color:rgba(123,140,255,.45);
-  font-family:system-ui,sans-serif;
+  font-family: 'Roboto', sans-serif;
   pointer-events:none;
   white-space:nowrap;
   transition:opacity .3s;
@@ -195,7 +195,7 @@ html, body {
   position:absolute;
   bottom:8px; left:50%; transform:translateX(-50%);
   font-size:1.65rem; color:rgba(200,200,255,.7);
-  font-family:system-ui,sans-serif;
+  font-family: 'Roboto', sans-serif;
   pointer-events:none;
   white-space:nowrap;
 }
