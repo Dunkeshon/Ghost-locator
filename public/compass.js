@@ -633,7 +633,7 @@ function initGPS() {
   navigator.geolocation.watchPosition(
     pos => {
       userLat = pos.coords.latitude; userLng = pos.coords.longitude;
-      gpsStatus.textContent = `📍 ±${Math.round(pos.coords.accuracy)} m`;
+      gpsStatus.textContent = `±${Math.round(pos.coords.accuracy)} m`;
       updateCardDistances(); updateGhostDisplay();
     },
     err => { gpsStatus.textContent = "❌ GPS denied"; },
