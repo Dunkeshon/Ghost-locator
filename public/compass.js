@@ -984,6 +984,20 @@ function initMagnetometer() {
       }
     });
 
+    // Dual Button: handle buffered button presses from Arduino
+    const buttonsCh = ablyClient.channels.get("buttons");
+    buttonsCh.subscribe(msg => {
+      autoPowerOnOnce();
+      const btnStr = decodeAblyMsg(msg).trim();
+      // Handle comma-separated buffered buttons: "left,right,left"
+      const buttons = btnStr.split(",").map(b => b.trim());
+      buttons.forEach(btn => {
+        if (btn === "left" || btn === "right") {
+          pressButton(btn);
+        }
+      });
+    });
+
     // Encoder: fire ghost navigation with debounce to prevent double-triggering
     let lastEncoderTime = 0;
     const encoderCh = ablyClient.channels.get("encoder");
@@ -996,14 +1010,6 @@ function initMagnetometer() {
       const dir = decodeAblyMsg(msg).trim();
       if (dir === "right") navigateGhost(+1);
       if (dir === "left")  navigateGhost(-1);
-    });
-
-    // Dual Button: toggle right screen modes
-    const buttonsCh = ablyClient.channels.get("buttons");
-    buttonsCh.subscribe(msg => {
-      autoPowerOnOnce();
-      const btn = decodeAblyMsg(msg).trim();
-      pressButton(btn);
     });
 
     // Power control: receive on/off signals from Arduino

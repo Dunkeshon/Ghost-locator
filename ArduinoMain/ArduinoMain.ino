@@ -17,8 +17,7 @@
 #define EMF_PIN        19  // KY-035 Hall Effect sensor → A2/D19
 
 // ── Grove Sound Sensor ─────────────────────────────
-#define SOUND_PIN_A0   35  // A0 - white wire (digital threshold)
-#define SOUND_PIN_A1   36  // A1 - yellow wire (analog audio level)
+const int SOUND_PIN_ADC = A0;  // analog input pin - yellow wire (analog audio level)
 
 // ── Grove Dual Button ──────────────────────────────
 #define BUTTON_LEFT_PIN  13 // white wire
@@ -28,6 +27,9 @@ int lastBtnLeft  = HIGH;
 int lastBtnRight = HIGH;
 unsigned long lastBtnLeftMs  = 0;
 unsigned long lastBtnRightMs = 0;
+
+// Button press buffer - record presses to send with next sensor data
+String buttonBuffer = "";  // CSV string of button presses: "left,right,left"
 
 // ── On/Off Switch ──────────────────────────────
 int lastSwitchState = HIGH;
@@ -178,14 +180,18 @@ void loop() {
   int btnLeft = digitalRead(BUTTON_LEFT_PIN);
   int btnRight = digitalRead(BUTTON_RIGHT_PIN);
 
-  if (btnLeft == LOW && lastBtnLeft == HIGH && (now - lastBtnLeftMs > 200)) {
-    bool ok = client.publish("buttons", "left");
-    Serial.println(ok ? "btn: left OK" : "btn: left FAIL");
+  if (btnLeft == LOW && lastBtnLeft == HIGH && (now - lastBtnLeftMs > 50)) {
+    // Record button press in buffer instead of publishing immediately
+    if (buttonBuffer.length() > 0) buttonBuffer += ",";
+    buttonBuffer += "left";
+    Serial.println("btn: left BUFFERED");
     lastBtnLeftMs = now;
   }
-  if (btnRight == LOW && lastBtnRight == HIGH && (now - lastBtnRightMs > 200)) {
-    bool ok = client.publish("buttons", "right");
-    Serial.println(ok ? "btn: right OK" : "btn: right FAIL");
+  if (btnRight == LOW && lastBtnRight == HIGH && (now - lastBtnRightMs > 50)) {
+    // Record button press in buffer instead of publishing immediately
+    if (buttonBuffer.length() > 0) buttonBuffer += ",";
+    buttonBuffer += "right";
+    Serial.println("btn: right BUFFERED");
     lastBtnRightMs = now;
   }
   lastBtnLeft = btnLeft;
@@ -236,7 +242,7 @@ void loop() {
     temp = temp_hum_val[1];
   }
   int emfVal = analogRead(EMF_PIN);
-  int soundVal = analogRead(SOUND_PIN_A1);  // Read analog output from sound sensor
+  int soundVal = analogRead(SOUND_PIN_ADC);  // Read analog output from sound sensor
 
   // ---- Publish real sensor data ----
   char payload[128];
@@ -246,6 +252,15 @@ void loop() {
 
   bool ok2 = client.publish("motion", payload);
   Serial.println(payload);
+
+  // ---- Publish any buffered buttons to buttons channel ----
+  if (buttonBuffer.length() > 0) {
+    bool okBtn = client.publish("buttons", buttonBuffer.c_str());
+    Serial.print("Buttons sent: ");
+    Serial.print(buttonBuffer);
+    Serial.println(okBtn ? " OK" : " FAILED");
+    buttonBuffer = "";  // Clear buffer after sending
+  }
   Serial.println(ok2 ? "OK" : "FAILED");
 
   delay(200);
