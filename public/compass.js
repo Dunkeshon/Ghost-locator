@@ -141,10 +141,10 @@ document.addEventListener("touchstart", () => ensureAudioCtx(), { passive: true 
 
 let radarSpeed = 1.08; 
 
-// ─── Screen 3 State (0=Compass, 1=Temp, 2=Humidity, 3=EMF) ─────────
+// ─── Screen 3 State (0=Compass, 1=Temp, 2=Humidity, 3=EMF, 4=Sound) ─────────
 let rightScreenMode = 0;
 const MAX_HISTORY = 50;
-const history = { temp: [], hum: [], emf: [] };
+const history = { temp: [], hum: [], emf: [], sound: [] };
 function pushHistory(arr, val) {
   if (typeof val !== 'number') return;
   arr.push(val);
@@ -628,7 +628,7 @@ function drawPlot() {
   plotCtx.strokeStyle = "#ffffff";
   plotCtx.lineWidth = 2;
   const padY = H * 0.15; // 15% top/bottom padding
-  const padX = 40; // left padding for axis
+  const padX = 50; // left padding for axis
   plotCtx.beginPath();
   // Left axis
   plotCtx.moveTo(padX, padY);
@@ -638,14 +638,15 @@ function drawPlot() {
   plotCtx.stroke();
 
   let data = [];
-  let color = "#fff";
-  if (rightScreenMode === 1) { data = history.temp; color = "#ffaaaa"; }
-  if (rightScreenMode === 2) { data = history.hum;  color = "#aaffaa"; }
-  if (rightScreenMode === 3) { data = history.emf;  color = "#B4D237"; } // Matches compass ACCENT
+  let color = "#00ff00"; // All plots green
+  if (rightScreenMode === 1) { data = history.temp; }
+  if (rightScreenMode === 2) { data = history.hum;  }
+  if (rightScreenMode === 3) { data = history.emf;  }
+  if (rightScreenMode === 4) { data = history.sound; }
 
   if (data.length < 2) {
     plotCtx.fillStyle = "rgba(255,255,255,0.3)";
-    plotCtx.font = "16px monospace";
+    plotCtx.font = "16px 'Roboto', sans-serif";
     plotCtx.textAlign = "center"; plotCtx.textBaseline = "middle";
     plotCtx.fillText("Waiting for data...", W/2, H/2);
     return;
@@ -661,15 +662,18 @@ function drawPlot() {
 
   const range = (maxVal - minVal) || 1; // avoid /0
 
-  // Draw Line
+  // Clip drawing area to right of axis (padX onwards)
   plotCtx.save();
+  plotCtx.beginPath();
+  plotCtx.rect(padX, 0, W - padX, H);
+  plotCtx.clip();
+
+  // Draw Line
   plotCtx.strokeStyle = color;
-  plotCtx.lineWidth = rightScreenMode === 3 ? 4 : 3;
+  plotCtx.lineWidth = 3;
   plotCtx.lineJoin = "round";
-  if (rightScreenMode === 3) {
-    plotCtx.shadowColor = color;
-    plotCtx.shadowBlur = 12;
-  }
+  plotCtx.shadowColor = color;
+  plotCtx.shadowBlur = 8;
   plotCtx.beginPath();
 
   const stepX = W / (MAX_HISTORY - 1);
@@ -688,20 +692,28 @@ function drawPlot() {
   plotCtx.stroke();
 
   // Highlight latest point
-  const lastY = H - padY - (((data[data.length-1] - minVal) / range) * graphH);
+  const lastVal = data[data.length - 1];
+  const lastY = H - padY - (((lastVal - minVal) / range) * graphH);
   plotCtx.fillStyle = color;
   plotCtx.beginPath();
-  plotCtx.arc(W - 10, lastY, rightScreenMode === 3 ? 6 : 5, 0, Math.PI*2);
+  plotCtx.arc(W - 10, lastY, 6, 0, Math.PI*2);
   plotCtx.fill();
   plotCtx.restore();
 
-  // Axis Labels - green and visible, positioned after y-axis
+  // Axis Labels - green, Roboto, positioned after y-axis
   plotCtx.fillStyle = "#00ff00";
-  plotCtx.font = "bold 14px monospace";
+  plotCtx.font = "bold 20px 'Roboto', sans-serif";
   plotCtx.textAlign = "left";
   plotCtx.textBaseline = "middle";
   plotCtx.fillText(maxVal.toFixed(1), padX + 8, padY);
   plotCtx.fillText(minVal.toFixed(1), padX + 8, H - padY);
+
+  // Display current data value - green, Roboto, positioned at top-right
+  plotCtx.fillStyle = "#00ff00";
+  plotCtx.font = "bold 18px 'Roboto', sans-serif";
+  plotCtx.textAlign = "right";
+  plotCtx.textBaseline = "top";
+  plotCtx.fillText(lastVal.toFixed(1), W - 20, padY + 10);
 }
 
 // ─── Render loop ──────────────────────────────────────────────────────────────
@@ -740,7 +752,7 @@ function pressButton(btn) {
   }
   if (btn === "left") {
     // Button 2: Cycle through graph/compass modes
-    rightScreenMode = (rightScreenMode + 1) % 4;
+    rightScreenMode = (rightScreenMode + 1) % 5;
     if (rightScreenMode === 0) {
       // Cycle back to compass
       compassWrap.style.display = "block";
@@ -751,6 +763,7 @@ function pressButton(btn) {
       if (rightScreenMode === 1) plotLabel.textContent = "Temperature Plot";
       if (rightScreenMode === 2) plotLabel.textContent = "Humidity Plot";
       if (rightScreenMode === 3) plotLabel.textContent = "EMF Plot";
+      if (rightScreenMode === 4) plotLabel.textContent = "Sound Plot";
     }
   }
   if (btn === "center") togglePower();  // Button 3: Toggle power on/off
@@ -965,6 +978,9 @@ function initMagnetometer() {
       if (data.emf  !== undefined) {
         recordEMF(data.emf);
         pushHistory(history.emf, data.emf);
+      }
+      if (data.sound !== undefined) {
+        pushHistory(history.sound, data.sound);
       }
     });
 

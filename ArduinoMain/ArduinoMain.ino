@@ -16,6 +16,10 @@
 #define DHTTYPE        DHT11
 #define EMF_PIN        19  // KY-035 Hall Effect sensor → A2/D19
 
+// ── Grove Sound Sensor ─────────────────────────────
+#define SOUND_PIN_A0   35  // A0 - white wire (digital threshold)
+#define SOUND_PIN_A1   36  // A1 - yellow wire (analog audio level)
+
 // ── Grove Dual Button ──────────────────────────────
 #define BUTTON_LEFT_PIN  13 // white wire
 #define BUTTON_RIGHT_PIN 12 
@@ -232,12 +236,13 @@ void loop() {
     temp = temp_hum_val[1];
   }
   int emfVal = analogRead(EMF_PIN);
+  int soundVal = analogRead(SOUND_PIN_A1);  // Read analog output from sound sensor
 
   // ---- Publish real sensor data ----
   char payload[128];
   snprintf(payload, sizeof(payload),
-           "{\"temp\":%.1f,\"hum\":%.1f,\"emf\":%d}",
-           temp, hum, emfVal);
+           "{\"temp\":%.1f,\"hum\":%.1f,\"emf\":%d,\"sound\":%d}",
+           temp, hum, emfVal, soundVal);
 
   bool ok2 = client.publish("motion", payload);
   Serial.println(payload);
