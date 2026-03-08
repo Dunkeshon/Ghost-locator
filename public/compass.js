@@ -1066,6 +1066,17 @@ function initMagnetometer() {
   }).catch(e => console.warn("Ably:", e));
 })();
 
+// ─── Auto-vibrate when near ghost ─────────────────────────────────────────────
+setInterval(() => {
+  if (isPowerOn && selectedGhost && userLat !== null && typeof vibratePublish === 'function') {
+    const dist = haversine(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
+    if (dist <= 30) {
+      vibratePublish();
+      console.log(`Auto-vibrating: Ghost is ${Math.round(dist)}m away.`);
+    }
+  }
+}, 10000);
+
 // ─── Init ─────────────────────────────────────────────────────────────────────
 buildGhostList();
 // Select a random ghost by default
