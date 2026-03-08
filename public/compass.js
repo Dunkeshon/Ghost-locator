@@ -103,6 +103,7 @@ let ghostLastSeen    = 0;
 let ghostBlipX       = null;  // frozen canvas X when swept
 let ghostBlipY       = null;  // frozen canvas Y when swept
 let compassActive    = false;
+let radarMode        = 0;  // 0 = sweep radar, 1 = direction arrow
 
 // ─── Audio: Web Audio API (reliable on mobile) ───────────────────────────────
 let audioCtx = null;
@@ -299,122 +300,206 @@ function drawRadar() {
   radarCtx.clearRect(0, 0, W, H);
   radarCtx.fillStyle = "#000a05"; radarCtx.fillRect(0, 0, W, H);
 
-  // Grid circles
-  radarCtx.strokeStyle = "rgba(180,210,55,.45)"; radarCtx.lineWidth = 1;
-  for (let i = 1; i <= 4; i++) {
-    radarCtx.beginPath(); radarCtx.arc(cx, cy, R * i/4, 0, Math.PI*2); radarCtx.stroke();
-  }
-  // Grid radials
-  for (let a = 0; a < 360; a += 30) {
-    const rad = (a - 90) * Math.PI / 180;
+  if (radarMode === 0) {
+    // ─── SWEEP RADAR MODE ───
+    // Grid circles
+    radarCtx.strokeStyle = "rgba(180,210,55,.45)"; radarCtx.lineWidth = 1;
+    for (let i = 1; i <= 4; i++) {
+      radarCtx.beginPath(); radarCtx.arc(cx, cy, R * i/4, 0, Math.PI*2); radarCtx.stroke();
+    }
+    // Grid radials
+    for (let a = 0; a < 360; a += 30) {
+      const rad = (a - 90) * Math.PI / 180;
+      radarCtx.beginPath();
+      radarCtx.moveTo(cx, cy);
+      radarCtx.lineTo(cx + R * Math.cos(rad), cy + R * Math.sin(rad));
+      radarCtx.stroke();
+    }
+    // Outer rim
+    radarCtx.strokeStyle = "rgba(180,210,55,.75)"; radarCtx.lineWidth = 1.5;
+    radarCtx.beginPath(); radarCtx.arc(cx, cy, R, 0, Math.PI*2); radarCtx.stroke();
+
+    // Degree ticks on rim
+    for (let a = 0; a < 360; a += 10) {
+      const rad = (a - 90) * Math.PI / 180;
+      const cos = Math.cos(rad), sin = Math.sin(rad);
+      const tl = a % 30 === 0 ? 9 : 5;
+      radarCtx.strokeStyle = "rgba(180,210,55,.6)"; radarCtx.lineWidth = 1;
+      radarCtx.beginPath();
+      radarCtx.moveTo((R - tl) * cos + cx, (R - tl) * sin + cy);
+      radarCtx.lineTo(R * cos + cx, R * sin + cy);
+      radarCtx.stroke();
+      if (a % 30 === 0) {
+        radarCtx.fillStyle = "rgba(228,228,43,.55)";
+        radarCtx.font = `${Math.max(8, R * 0.065)}px monospace`;
+        radarCtx.textAlign = "center"; radarCtx.textBaseline = "middle";
+        radarCtx.fillText(a, (R - 18) * cos + cx, (R - 18) * sin + cy);
+      }
+    }
+
+    // Sweep trail
+    const sweepRad = (sweepAngle - 90) * Math.PI / 180;
+    const trailRad = 70 * Math.PI / 180;
+    radarCtx.save();
     radarCtx.beginPath();
     radarCtx.moveTo(cx, cy);
-    radarCtx.lineTo(cx + R * Math.cos(rad), cy + R * Math.sin(rad));
-    radarCtx.stroke();
-  }
-  // Outer rim
-  radarCtx.strokeStyle = "rgba(180,210,55,.75)"; radarCtx.lineWidth = 1.5;
-  radarCtx.beginPath(); radarCtx.arc(cx, cy, R, 0, Math.PI*2); radarCtx.stroke();
+    radarCtx.arc(cx, cy, R - 2, sweepRad - trailRad, sweepRad);
+    radarCtx.closePath();
+    const g = radarCtx.createLinearGradient(
+      cx + R * Math.cos(sweepRad - trailRad), cy + R * Math.sin(sweepRad - trailRad),
+      cx + R * Math.cos(sweepRad),            cy + R * Math.sin(sweepRad)
+    );
+    g.addColorStop(0, "rgba(180,210,55,0)");
+    g.addColorStop(1, "rgba(180,210,55,.32)");
+    radarCtx.fillStyle = g; radarCtx.fill(); radarCtx.restore();
 
-  // Degree ticks on rim
-  for (let a = 0; a < 360; a += 10) {
-    const rad = (a - 90) * Math.PI / 180;
-    const cos = Math.cos(rad), sin = Math.sin(rad);
-    const tl = a % 30 === 0 ? 9 : 5;
-    radarCtx.strokeStyle = "rgba(180,210,55,.6)"; radarCtx.lineWidth = 1;
+    // Leading edge line
+    radarCtx.strokeStyle = "rgba(228,228,43,.85)"; radarCtx.lineWidth = 2;
     radarCtx.beginPath();
-    radarCtx.moveTo((R - tl) * cos + cx, (R - tl) * sin + cy);
-    radarCtx.lineTo(R * cos + cx, R * sin + cy);
+    radarCtx.moveTo(cx, cy);
+    radarCtx.lineTo(cx + R * Math.cos(sweepRad), cy + R * Math.sin(sweepRad));
     radarCtx.stroke();
-    if (a % 30 === 0) {
-      radarCtx.fillStyle = "rgba(228,228,43,.55)";
-      radarCtx.font = `${Math.max(8, R * 0.065)}px monospace`;
-      radarCtx.textAlign = "center"; radarCtx.textBaseline = "middle";
-      radarCtx.fillText(a, (R - 18) * cos + cx, (R - 18) * sin + cy);
+
+    // Ghost blip
+    if (selectedGhost && userLat !== null) {
+      const dist = haversine(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
+      const bear = bearing(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
+      const currentRelBear = (bear - (smoothHeading||0) + 360) % 360;
+      
+      // Check if the sweep passed the ghost angle (±5° tolerance for heading/GPS jitter)
+      const SWEEP_TOLERANCE = 5;
+      const lo = (previousSweepAngle - SWEEP_TOLERANCE + 360) % 360;
+      const hi = (sweepAngle + SWEEP_TOLERANCE) % 360;
+      let crossed = false;
+      if (lo <= hi) {
+        crossed = currentRelBear >= lo && currentRelBear <= hi;
+      } else { // Wraps around 0/360
+        crossed = currentRelBear >= lo || currentRelBear <= hi;
+      }
+      // Only fire once per sweep pass (suppress if still within the fading window)
+      if (crossed && (Date.now() - ghostLastSeen) > 1000) {
+        ghostLastSeen = Date.now();
+        // Freeze the blip position at the moment the sweep hits
+        const maxRange = Math.max(dist * 1.4, 500);
+        const pr = (dist / maxRange) * (R - 15);
+        const relRad = (currentRelBear - 90) * Math.PI / 180;
+        ghostBlipX = cx + pr * Math.cos(relRad);
+        ghostBlipY = cy + pr * Math.sin(relRad);
+        playSonar();
+      }
+
+      const timeSinceSeen = Date.now() - ghostLastSeen;
+      if (timeSinceSeen < 6000 && ghostBlipX !== null) {
+        // Fade out over 6 seconds using the frozen position
+        let alpha = 1.0 - (timeSinceSeen / 6000);
+        if (alpha < 0) alpha = 0;
+        
+        const bx = ghostBlipX, by = ghostBlipY;
+        
+        // 2 times bigger initially, shrinking over time
+        const currentRadius = 3 + (3 * alpha);
+        const currentGlow = 10 + (10 * alpha);
+        
+        const glow = radarCtx.createRadialGradient(bx, by, 0, bx, by, currentGlow);
+        glow.addColorStop(0, `rgba(176,110,255,${0.9 * alpha})`); // #b06eff matching ghost text
+        glow.addColorStop(1, "rgba(176,110,255,0)");
+        
+        radarCtx.fillStyle = glow;
+        radarCtx.beginPath(); radarCtx.arc(bx, by, currentGlow, 0, Math.PI*2); radarCtx.fill();
+        
+        radarCtx.fillStyle = `rgba(255,255,255,${alpha})`; // core stays white
+        radarCtx.beginPath(); radarCtx.arc(bx, by, currentRadius, 0, Math.PI*2); radarCtx.fill();
+      }
     }
-  }
 
-  // Sweep trail
-  const sweepRad = (sweepAngle - 90) * Math.PI / 180;
-  const trailRad = 70 * Math.PI / 180;
-  radarCtx.save();
-  radarCtx.beginPath();
-  radarCtx.moveTo(cx, cy);
-  radarCtx.arc(cx, cy, R - 2, sweepRad - trailRad, sweepRad);
-  radarCtx.closePath();
-  const g = radarCtx.createLinearGradient(
-    cx + R * Math.cos(sweepRad - trailRad), cy + R * Math.sin(sweepRad - trailRad),
-    cx + R * Math.cos(sweepRad),            cy + R * Math.sin(sweepRad)
-  );
-  g.addColorStop(0, "rgba(180,210,55,0)");
-  g.addColorStop(1, "rgba(180,210,55,.32)");
-  radarCtx.fillStyle = g; radarCtx.fill(); radarCtx.restore();
+    // User dot (centre, same red as temp plot)
+    radarCtx.fillStyle = "#ff6b6b";
+    radarCtx.beginPath(); radarCtx.arc(cx, cy, 4, 0, Math.PI*2); radarCtx.fill();
 
-  // Leading edge line
-  radarCtx.strokeStyle = "rgba(228,228,43,.85)"; radarCtx.lineWidth = 2;
-  radarCtx.beginPath();
-  radarCtx.moveTo(cx, cy);
-  radarCtx.lineTo(cx + R * Math.cos(sweepRad), cy + R * Math.sin(sweepRad));
-  radarCtx.stroke();
-
-  // Ghost blip
-  if (selectedGhost && userLat !== null) {
-    const dist = haversine(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
-    const bear = bearing(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
-    const currentRelBear = (bear - (smoothHeading||0) + 360) % 360;
+    previousSweepAngle = sweepAngle;
+    sweepAngle = (sweepAngle + radarSpeed) % 360;
+  } else {
+    // ─── DIRECTION ARROW MODE ───
+    // Draw bearing indicator with 360° markings and direction arrow
     
-    // Check if the sweep passed the ghost angle (±5° tolerance for heading/GPS jitter)
-    const SWEEP_TOLERANCE = 5;
-    const lo = (previousSweepAngle - SWEEP_TOLERANCE + 360) % 360;
-    const hi = (sweepAngle + SWEEP_TOLERANCE) % 360;
-    let crossed = false;
-    if (lo <= hi) {
-      crossed = currentRelBear >= lo && currentRelBear <= hi;
-    } else { // Wraps around 0/360
-      crossed = currentRelBear >= lo || currentRelBear <= hi;
+    // Background circles
+    radarCtx.strokeStyle = "rgba(180,210,55,.25)"; radarCtx.lineWidth = 1;
+    for (let i = 1; i <= 4; i++) {
+      radarCtx.beginPath(); radarCtx.arc(cx, cy, R * i/4, 0, Math.PI*2); radarCtx.stroke();
     }
-    // Only fire once per sweep pass (suppress if still within the fading window)
-    if (crossed && (Date.now() - ghostLastSeen) > 1000) {
-      ghostLastSeen = Date.now();
-      // Freeze the blip position at the moment the sweep hits
-      const maxRange = Math.max(dist * 1.4, 500);
-      const pr = (dist / maxRange) * (R - 15);
-      const relRad = (currentRelBear - 90) * Math.PI / 180;
-      ghostBlipX = cx + pr * Math.cos(relRad);
-      ghostBlipY = cy + pr * Math.sin(relRad);
-      playSonar();
+    
+    // Degree ticks and labels around the rim
+    for (let a = 0; a < 360; a += 10) {
+      const rad = (a - 90) * Math.PI / 180;
+      const cos = Math.cos(rad), sin = Math.sin(rad);
+      const tl = a % 30 === 0 ? 12 : 6;
+      radarCtx.strokeStyle = "rgba(180,210,55,.6)"; radarCtx.lineWidth = a % 30 === 0 ? 2 : 1;
+      radarCtx.beginPath();
+      radarCtx.moveTo((R - tl) * cos + cx, (R - tl) * sin + cy);
+      radarCtx.lineTo(R * cos + cx, R * sin + cy);
+      radarCtx.stroke();
+      
+      // Add degree labels every 30°
+      if (a % 30 === 0) {
+        radarCtx.fillStyle = "rgba(228,228,43,.7)";
+        radarCtx.font = `bold ${Math.max(10, R * 0.08)}px Roboto`;
+        radarCtx.textAlign = "center"; radarCtx.textBaseline = "middle";
+        radarCtx.fillText(a + "°", (R - 22) * cos + cx, (R - 22) * sin + cy);
+      }
     }
+    
+    // Outer rim
+    radarCtx.strokeStyle = "rgba(180,210,55,.75)"; radarCtx.lineWidth = 1.5;
+    radarCtx.beginPath(); radarCtx.arc(cx, cy, R, 0, Math.PI*2); radarCtx.stroke();
 
-    const timeSinceSeen = Date.now() - ghostLastSeen;
-    if (timeSinceSeen < 6000 && ghostBlipX !== null) {
-      // Fade out over 6 seconds using the frozen position
-      let alpha = 1.0 - (timeSinceSeen / 6000);
-      if (alpha < 0) alpha = 0;
+    // User dot at center
+    radarCtx.fillStyle = "#ff6b6b";
+    radarCtx.beginPath(); radarCtx.arc(cx, cy, 5, 0, Math.PI*2); radarCtx.fill();
+
+    // Draw direction arrow pointing to ghost
+    if (selectedGhost && userLat !== null) {
+      const bear = bearing(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
+      const currentHeading = smoothHeading || 0;
+      const ghostDirection = (bear - currentHeading + 360) % 360;
       
-      const bx = ghostBlipX, by = ghostBlipY;
+      const arrowRad = (ghostDirection - 90) * Math.PI / 180;
+      const arrowLen = R * 0.65;
+      const tipX = cx + arrowLen * Math.cos(arrowRad);
+      const tipY = cy + arrowLen * Math.sin(arrowRad);
       
-      // 2 times bigger initially, shrinking over time
-      const currentRadius = 3 + (3 * alpha);
-      const currentGlow = 10 + (10 * alpha);
+      // Arrow shaft
+      radarCtx.strokeStyle = "#E4E42B";
+      radarCtx.lineWidth = 4;
+      radarCtx.beginPath();
+      radarCtx.moveTo(cx, cy);
+      radarCtx.lineTo(tipX, tipY);
+      radarCtx.stroke();
       
-      const glow = radarCtx.createRadialGradient(bx, by, 0, bx, by, currentGlow);
-      glow.addColorStop(0, `rgba(176,110,255,${0.9 * alpha})`); // #b06eff matching ghost text
-      glow.addColorStop(1, "rgba(176,110,255,0)");
+      // Arrow head (inverted triangle pointing toward ghost)
+      const headSize = R * 0.12;
+      const backAngle1 = arrowRad - Math.PI + 0.4; // Back left
+      const backAngle2 = arrowRad - Math.PI - 0.4; // Back right
+      const head1X = cx + headSize * Math.cos(backAngle1);
+      const head1Y = cy + headSize * Math.sin(backAngle1);
+      const head2X = cx + headSize * Math.cos(backAngle2);
+      const head2Y = cy + headSize * Math.sin(backAngle2);
       
-      radarCtx.fillStyle = glow;
-      radarCtx.beginPath(); radarCtx.arc(bx, by, currentGlow, 0, Math.PI*2); radarCtx.fill();
+      radarCtx.fillStyle = "#E4E42B";
+      radarCtx.beginPath();
+      radarCtx.moveTo(tipX, tipY);
+      radarCtx.lineTo(head1X, head1Y);
+      radarCtx.lineTo(head2X, head2Y);
+      radarCtx.closePath();
+      radarCtx.fill();
       
-      radarCtx.fillStyle = `rgba(255,255,255,${alpha})`; // core stays white
-      radarCtx.beginPath(); radarCtx.arc(bx, by, currentRadius, 0, Math.PI*2); radarCtx.fill();
+      // Distance text below the arrow
+      const dist = haversine(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
+      radarCtx.fillStyle = "#E4E42B";
+      radarCtx.font = `bold ${Math.max(14, R * 0.14)}px Roboto`;
+      radarCtx.textAlign = "center"; radarCtx.textBaseline = "top";
+      radarCtx.fillText(`${Math.round(dist)} m`, cx, cy + (R * 0.8));
     }
   }
-
-  // User dot (centre, same red as temp plot)
-  radarCtx.fillStyle = "#ff6b6b";
-  radarCtx.beginPath(); radarCtx.arc(cx, cy, 4, 0, Math.PI*2); radarCtx.fill();
-
-  previousSweepAngle = sweepAngle;
-  sweepAngle = (sweepAngle + radarSpeed) % 360;
 }
 
 // ─── Canvas: Plots ────────────────────────────────────────────────────────────
@@ -515,6 +600,10 @@ function renderLoop() {
 }
 renderLoop();
 
+// Initialize first ghost
+selectGhost(GHOSTS[0]);
+initGPS();
+
 // ─── Ghost keyboard navigation ────────────────────────────────────────────────
 let currentGhostIndex = 0;
 
@@ -536,13 +625,25 @@ document.addEventListener("keydown", e => {
 
 // Shared button-press handler (called from Ably + keyboard)
 function pressButton(btn) {
-  if (btn === "right") rightScreenMode = (rightScreenMode + 1) % 4;
-  if (btn === "left")  rightScreenMode = (rightScreenMode - 1 + 4) % 4;
-  compassWrap.style.display = rightScreenMode === 0 ? "block" : "none";
-  plotWrap.style.display    = rightScreenMode >= 1 ? "block" : "none";
-  if (rightScreenMode === 1) plotLabel.textContent = "Temperature Plot";
-  if (rightScreenMode === 2) plotLabel.textContent = "Humidity Plot";
-  if (rightScreenMode === 3) plotLabel.textContent = "EMF Plot";
+  if (btn === "right") {
+    // Button 1: Toggle between radar modes (sweep vs direction arrow)
+    radarMode = (radarMode + 1) % 2;
+  }
+  if (btn === "left") {
+    // Button 2: Switch graph modes (temperature, humidity, EMF)
+    rightScreenMode = (rightScreenMode + 1) % 4;
+    if (rightScreenMode === 0) {
+      // If we cycle back to compass, show it
+      compassWrap.style.display = "block";
+      plotWrap.style.display = "none";
+    } else {
+      compassWrap.style.display = "none";
+      plotWrap.style.display = "block";
+      if (rightScreenMode === 1) plotLabel.textContent = "Temperature Plot";
+      if (rightScreenMode === 2) plotLabel.textContent = "Humidity Plot";
+      if (rightScreenMode === 3) plotLabel.textContent = "EMF Plot";
+    }
+  }
 }
 
 function updateCardDistances() { /* no cards to update */ }
