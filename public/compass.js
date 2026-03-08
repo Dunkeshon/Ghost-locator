@@ -796,6 +796,15 @@ function togglePower() {
   setTimeout(() => {
     const soundElement = isPowerOn ? onSound : offSound;
     
+    // Stop the alarm immediately if powering down
+    if (!isPowerOn) {
+      const alarmSound = document.getElementById("alarm-sound");
+      if (alarmSound) {
+        alarmSound.pause();
+        alarmSound.currentTime = 0;
+      }
+    }
+
     if (soundElement) {
       soundElement.currentTime = 0;
       const playPromise = soundElement.play();
@@ -1024,6 +1033,28 @@ function initMagnetometer() {
 
     // Wire vibrate publish to radar tap
     const vibrateCh = ablyClient.channels.get("vibrate");
+    
+    // Listen for vibrate commands (either from this UI or elsewhere) to play sound
+    vibrateCh.subscribe(msg => {
+      autoPowerOnOnce();
+      const cmd = decodeAblyMsg(msg).trim().toLowerCase();
+      if (cmd === "go" && isPowerOn) {
+        const alarmSound = document.getElementById("alarm-sound");
+        if (alarmSound) {
+          alarmSound.currentTime = 0;
+          const playPromise = alarmSound.play();
+          if (playPromise !== undefined) {
+            playPromise.catch(e => console.warn("Alarm playback failed:", e));
+          }
+          // Stop after exactly 5 seconds to match Arduino vibrator timeout
+          setTimeout(() => {
+            alarmSound.pause();
+            alarmSound.currentTime = 0;
+          }, 5000);
+        }
+      }
+    });
+
     vibratePublish = () => {
       vibrateCh.publish("cmd", "go", err => {
         if (!err) {
