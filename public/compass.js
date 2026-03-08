@@ -90,10 +90,6 @@ const plotCanvas       = document.getElementById("plot-canvas");
 const plotCtx          = plotCanvas.getContext("2d");
 const plotLabel        = document.getElementById("plot-label");
 const radarWrap        = document.getElementById("radar-wrap");
-const freqWrap         = document.getElementById("freq-wrap");
-const freqCanvas       = document.getElementById("freq-canvas");
-const freqCtx          = freqCanvas.getContext("2d");
-const freqLabel        = document.getElementById("freq-label");
 
 // ─── State ────────────────────────────────────────────────────────────────────
 let smoothHeading    = null;
@@ -234,9 +230,39 @@ function drawCompass() {
     const relRad    = (ghostBear - heading - 90) * Math.PI / 180;
     const dotX      = cx + ringMidR * Math.cos(relRad);
     const dotY      = cy + ringMidR * Math.sin(relRad);
-    compassCtx.fillStyle = "#ffcc00";
+    // Continuous slow pulse (1 cycle per second)
+    const timeSec = Date.now() / 1000;
+    const pulse   = (Math.sin(timeSec * Math.PI * 2) + 1) / 2; // 0.0 to 1.0
+
+    // Base size + pulse envelope
+    const baseR = Math.max(12, R * 0.12);
+    const dotR  = baseR + (pulse * 6);
+
+    // Outer halo (pulsing much larger)
+    const haloR = dotR * 3.5 + (pulse * 15);
+    const halo = compassCtx.createRadialGradient(dotX, dotY, 0, dotX, dotY, haloR);
+    halo.addColorStop(0,   `rgba(255,210,0,${0.35 + pulse * 0.25})`);
+    halo.addColorStop(1,   "rgba(255,210,0,0.00)");
     compassCtx.beginPath();
-    compassCtx.arc(dotX, dotY, Math.max(5, R * 0.07), 0, Math.PI * 2);
+    compassCtx.arc(dotX, dotY, haloR, 0, Math.PI * 2);
+    compassCtx.fillStyle = halo;
+    compassCtx.fill();
+
+    // Glowing filled dot
+    compassCtx.save();
+    compassCtx.shadowColor = "#ffcc00";
+    compassCtx.shadowBlur  = 18 + pulse * 12;
+    compassCtx.beginPath();
+    compassCtx.arc(dotX, dotY, dotR, 0, Math.PI * 2);
+    compassCtx.fillStyle = "#ffcc00";
+    compassCtx.fill();
+    compassCtx.restore();
+
+    // Bright white core highlight
+    compassCtx.beginPath();
+    const hlOff = dotR * 0.28;
+    compassCtx.arc(dotX - hlOff, dotY - hlOff, dotR * 0.35, 0, Math.PI * 2);
+    compassCtx.fillStyle = "rgba(255,255,255,0.85)";
     compassCtx.fill();
   }
 
@@ -274,7 +300,7 @@ function drawRadar() {
   radarCtx.fillStyle = "#000a05"; radarCtx.fillRect(0, 0, W, H);
 
   // Grid circles
-  radarCtx.strokeStyle = "rgba(0,140,70,.45)"; radarCtx.lineWidth = 1;
+  radarCtx.strokeStyle = "rgba(180,210,55,.45)"; radarCtx.lineWidth = 1;
   for (let i = 1; i <= 4; i++) {
     radarCtx.beginPath(); radarCtx.arc(cx, cy, R * i/4, 0, Math.PI*2); radarCtx.stroke();
   }
@@ -287,7 +313,7 @@ function drawRadar() {
     radarCtx.stroke();
   }
   // Outer rim
-  radarCtx.strokeStyle = "rgba(0,200,100,.75)"; radarCtx.lineWidth = 1.5;
+  radarCtx.strokeStyle = "rgba(180,210,55,.75)"; radarCtx.lineWidth = 1.5;
   radarCtx.beginPath(); radarCtx.arc(cx, cy, R, 0, Math.PI*2); radarCtx.stroke();
 
   // Degree ticks on rim
@@ -295,7 +321,7 @@ function drawRadar() {
     const rad = (a - 90) * Math.PI / 180;
     const cos = Math.cos(rad), sin = Math.sin(rad);
     const tl = a % 30 === 0 ? 9 : 5;
-    radarCtx.strokeStyle = "rgba(0,200,100,.6)"; radarCtx.lineWidth = 1;
+    radarCtx.strokeStyle = "rgba(180,210,55,.6)"; radarCtx.lineWidth = 1;
     radarCtx.beginPath();
     radarCtx.moveTo((R - tl) * cos + cx, (R - tl) * sin + cy);
     radarCtx.lineTo(R * cos + cx, R * sin + cy);
@@ -320,12 +346,12 @@ function drawRadar() {
     cx + R * Math.cos(sweepRad - trailRad), cy + R * Math.sin(sweepRad - trailRad),
     cx + R * Math.cos(sweepRad),            cy + R * Math.sin(sweepRad)
   );
-  g.addColorStop(0, "rgba(0,255,100,0)");
-  g.addColorStop(1, "rgba(0,255,100,.28)");
+  g.addColorStop(0, "rgba(180,210,55,0)");
+  g.addColorStop(1, "rgba(180,210,55,.32)");
   radarCtx.fillStyle = g; radarCtx.fill(); radarCtx.restore();
 
   // Leading edge line
-  radarCtx.strokeStyle = "rgba(50,255,140,.9)"; radarCtx.lineWidth = 2;
+  radarCtx.strokeStyle = "rgba(228,228,43,.85)"; radarCtx.lineWidth = 2;
   radarCtx.beginPath();
   radarCtx.moveTo(cx, cy);
   radarCtx.lineTo(cx + R * Math.cos(sweepRad), cy + R * Math.sin(sweepRad));
@@ -372,19 +398,19 @@ function drawRadar() {
       const currentGlow = 10 + (10 * alpha);
       
       const glow = radarCtx.createRadialGradient(bx, by, 0, bx, by, currentGlow);
-      glow.addColorStop(0, `rgba(255,255,255,${0.9 * alpha})`);
-      glow.addColorStop(1, "rgba(255,255,255,0)");
+      glow.addColorStop(0, `rgba(176,110,255,${0.9 * alpha})`); // #b06eff matching ghost text
+      glow.addColorStop(1, "rgba(176,110,255,0)");
       
       radarCtx.fillStyle = glow;
       radarCtx.beginPath(); radarCtx.arc(bx, by, currentGlow, 0, Math.PI*2); radarCtx.fill();
       
-      radarCtx.fillStyle = `rgba(255,255,255,${alpha})`;
+      radarCtx.fillStyle = `rgba(255,255,255,${alpha})`; // core stays white
       radarCtx.beginPath(); radarCtx.arc(bx, by, currentRadius, 0, Math.PI*2); radarCtx.fill();
     }
   }
 
-  // User dot (centre, red)
-  radarCtx.fillStyle = "#ff3333";
+  // User dot (centre, same red as temp plot)
+  radarCtx.fillStyle = "#ff6b6b";
   radarCtx.beginPath(); radarCtx.arc(cx, cy, 4, 0, Math.PI*2); radarCtx.fill();
 
   previousSweepAngle = sweepAngle;
@@ -417,7 +443,7 @@ function drawPlot() {
   let color = "#fff";
   if (rightScreenMode === 1) { data = history.temp; color = "#ffaaaa"; }
   if (rightScreenMode === 2) { data = history.hum;  color = "#aaffaa"; }
-  if (rightScreenMode === 3) { data = history.emf;  color = "#aaaaff"; }
+  if (rightScreenMode === 3) { data = history.emf;  color = "#B4D237"; } // Matches compass ACCENT
 
   if (data.length < 2) {
     plotCtx.fillStyle = "rgba(255,255,255,0.3)";
@@ -438,9 +464,14 @@ function drawPlot() {
   const range = (maxVal - minVal) || 1; // avoid /0
 
   // Draw Line
+  plotCtx.save();
   plotCtx.strokeStyle = color;
-  plotCtx.lineWidth = 3;
+  plotCtx.lineWidth = rightScreenMode === 3 ? 4 : 3;
   plotCtx.lineJoin = "round";
+  if (rightScreenMode === 3) {
+    plotCtx.shadowColor = color;
+    plotCtx.shadowBlur = 12;
+  }
   plotCtx.beginPath();
 
   const stepX = W / (MAX_HISTORY - 1);
@@ -463,8 +494,9 @@ function drawPlot() {
   const lastY = H - padY - (((data[data.length-1] - minVal) / range) * graphH);
   plotCtx.fillStyle = color;
   plotCtx.beginPath();
-  plotCtx.arc(W, lastY, 5, 0, Math.PI*2);
+  plotCtx.arc(W, lastY, rightScreenMode === 3 ? 6 : 5, 0, Math.PI*2);
   plotCtx.fill();
+  plotCtx.restore();
 
   // Axis Labels
   plotCtx.fillStyle = "rgba(255,255,255,0.4)";
@@ -474,110 +506,9 @@ function drawPlot() {
   plotCtx.fillText(minVal.toFixed(1), 8, H - padY);
 }
 
-// ─── Microphone frequency analyser ────────────────────────────────────────────
-let micAnalyser   = null;
-let micDataArray  = null;
-let micInitiated  = false;
-
-function initMic() {
-  if (micInitiated) return;
-  micInitiated = true;
-  navigator.mediaDevices.getUserMedia({ audio: true, video: false })
-    .then(stream => {
-      // Reuse the shared AudioContext created for sonar if available
-      const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (!audioCtx) audioCtx = ctx;
-      if (ctx.state === "suspended") ctx.resume();
-      const source   = ctx.createMediaStreamSource(stream);
-      micAnalyser    = ctx.createAnalyser();
-      micAnalyser.fftSize = 256;
-      micAnalyser.smoothingTimeConstant = 0.75;
-      source.connect(micAnalyser);
-      micDataArray = new Uint8Array(micAnalyser.frequencyBinCount);
-    })
-    .catch(e => {
-      freqLabel.textContent = "Mic access denied";
-      console.warn("Mic error:", e);
-    });
-}
-
-function drawFreq() {
-  if (rightScreenMode !== 4) return;
-  const W = freqCanvas.width  = freqCanvas.offsetWidth;
-  const H = freqCanvas.height = freqCanvas.offsetHeight;
-  freqCtx.clearRect(0, 0, W, H);
-  freqCtx.fillStyle = "#000a05";
-  freqCtx.fillRect(0, 0, W, H);
-
-  // Grid lines
-  freqCtx.strokeStyle = "rgba(52,255,120,.08)";
-  freqCtx.lineWidth = 1;
-  for (let i = 1; i < 4; i++) {
-    freqCtx.beginPath();
-    freqCtx.moveTo(0, H * i / 4);
-    freqCtx.lineTo(W, H * i / 4);
-    freqCtx.stroke();
-  }
-
-  if (!micAnalyser || !micDataArray) {
-    freqCtx.fillStyle = "rgba(180,210,55,.35)";
-    freqCtx.font = "16px monospace";
-    freqCtx.textAlign = "center";
-    freqCtx.textBaseline = "middle";
-    freqCtx.fillText("Waiting for microphone…", W / 2, H / 2);
-    return;
-  }
-
-  micAnalyser.getByteFrequencyData(micDataArray);
-
-  const bins    = micDataArray.length;
-  const padX    = 8;
-  const barW    = Math.max(2, (W - padX * 2) / bins - 1);
-  const gap     = Math.max(1, (W - padX * 2) / bins - barW);
-  const GREEN   = "#B4D237";
-  const GREEN_D = "rgba(180,210,55,.35)";
-
-  for (let i = 0; i < bins; i++) {
-    const val    = micDataArray[i]; // 0–255
-    const barH   = (val / 255) * (H - 20);
-    const x      = padX + i * (barW + gap);
-    const y      = H - barH;
-
-    // Bar gradient: bright green at top, dim at bottom
-    const grad = freqCtx.createLinearGradient(0, y, 0, H);
-    grad.addColorStop(0, GREEN);
-    grad.addColorStop(1, GREEN_D);
-    freqCtx.fillStyle = grad;
-    freqCtx.fillRect(x, y, barW, barH);
-
-    // Peak dot
-    if (val > 20) {
-      freqCtx.fillStyle = "#fff";
-      freqCtx.fillRect(x, y - 2, barW, 2);
-    }
-  }
-
-  // Frequency axis labels (Hz)
-  const nyquist   = (audioCtx && audioCtx.sampleRate) ? audioCtx.sampleRate / 2 : 22050;
-  const labelFreqs = [250, 500, 1000, 2000, 4000, 8000];
-  freqCtx.fillStyle   = "rgba(180,210,55,.5)";
-  freqCtx.font        = "10px monospace";
-  freqCtx.textAlign   = "center";
-  freqCtx.textBaseline = "bottom";
-  labelFreqs.forEach(f => {
-    const x = padX + (f / nyquist) * (W - padX * 2);
-    if (x < W - 20) {
-      freqCtx.fillText(f >= 1000 ? (f/1000) + "k" : f, x, H);
-      freqCtx.strokeStyle = "rgba(180,210,55,.15)";
-      freqCtx.beginPath(); freqCtx.moveTo(x, 0); freqCtx.lineTo(x, H - 12); freqCtx.stroke();
-    }
-  });
-}
-
 // ─── Render loop ──────────────────────────────────────────────────────────────
 function renderLoop() {
   if (rightScreenMode === 0) drawCompass();
-  else if (rightScreenMode === 4) drawFreq();
   else drawPlot();
   drawRadar();
   requestAnimationFrame(renderLoop);
@@ -605,15 +536,13 @@ document.addEventListener("keydown", e => {
 
 // Shared button-press handler (called from Ably + keyboard)
 function pressButton(btn) {
-  if (btn === "right") rightScreenMode = (rightScreenMode + 1) % 5;
-  if (btn === "left")  rightScreenMode = (rightScreenMode - 1 + 5) % 5;
+  if (btn === "right") rightScreenMode = (rightScreenMode + 1) % 4;
+  if (btn === "left")  rightScreenMode = (rightScreenMode - 1 + 4) % 4;
   compassWrap.style.display = rightScreenMode === 0 ? "block" : "none";
-  plotWrap.style.display    = (rightScreenMode >= 1 && rightScreenMode <= 3) ? "block" : "none";
-  freqWrap.style.display    = rightScreenMode === 4 ? "block" : "none";
+  plotWrap.style.display    = rightScreenMode >= 1 ? "block" : "none";
   if (rightScreenMode === 1) plotLabel.textContent = "Temperature Plot";
   if (rightScreenMode === 2) plotLabel.textContent = "Humidity Plot";
   if (rightScreenMode === 3) plotLabel.textContent = "EMF Plot";
-  if (rightScreenMode === 4) initMic(); // start mic on first switch
 }
 
 function updateCardDistances() { /* no cards to update */ }
@@ -630,7 +559,7 @@ function updateGhostDisplay() {
   if (!selectedGhost) return;
   if (userLat === null) {
     ghostDistDisplay.textContent = "—";
-    ghostHint.textContent = "No GPS";
+    ghostHint.textContent = "";
     return;
   }
   const dist = haversine(userLat, userLng, selectedGhost.lat, selectedGhost.lng);
@@ -639,9 +568,9 @@ function updateGhostDisplay() {
   if (smoothHeading !== null) {
     let diff = (bear - smoothHeading + 360) % 360;
     if (diff > 180) diff -= 360;
-    ghostHint.textContent = `${formatDist(dist)} · ${Math.abs(diff).toFixed(0)}° ${diff > 0 ? "RIGHT ›" : "‹ LEFT"}`;
+    ghostHint.textContent = "";
   } else {
-    ghostHint.textContent = formatDist(dist);
+    ghostHint.textContent = "";
   }
 }
 
@@ -655,7 +584,7 @@ compassWrap.addEventListener("click", async () => {
     }
     window.addEventListener("deviceorientation", onOrientation, true);
     compassActive = true;
-    compassTapHint.textContent = "Tap to toggle fullscreen";
+   // compassTapHint.textContent = "Tap to toggle fullscreen";
     // Enter fullscreen on first activation
     if (document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(() => {});
