@@ -410,7 +410,7 @@ function drawRadar() {
   const cx = W/2, cy = H/2, R = Math.min(W,H)/2 - 10;
 
   radarCtx.clearRect(0, 0, W, H);
-  radarCtx.fillStyle = "#000a05"; radarCtx.fillRect(0, 0, W, H);
+  radarCtx.fillStyle = "#000"; radarCtx.fillRect(0, 0, W, H);
 
   if (radarMode === 0) {
     // ─── SWEEP RADAR MODE ───
