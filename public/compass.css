@@ -12,6 +12,16 @@ html, body {
   user-select: none;
 }
 
+/* ── TV Power Animation Overlay ──────────────────── */
+.tv-power-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+  pointer-events: none;
+}
+
 /* ── Scale root (fixed 1912×850 canvas, scaled by JS) ── */
 #scale-root {
   position: absolute;

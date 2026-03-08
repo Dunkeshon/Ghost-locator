@@ -25,6 +25,10 @@ int lastBtnRight = HIGH;
 unsigned long lastBtnLeftMs  = 0;
 unsigned long lastBtnRightMs = 0;
 
+// ── On/Off Switch ──────────────────────────────
+int lastSwitchState = HIGH;
+unsigned long lastSwitchChangeMs = 0;
+
 // ── Grove Encoder ───────────────────────────────
 #define ENCODER_CLK 7 
 #define ENCODER_DT  4  
@@ -197,12 +201,24 @@ void loop() {
     Serial.println(ok ? " OK" : " FAILED");
   }
 
-  // Switch: controls LED (commented out); returns early (no sensor data) when OFF
+  // Switch: send power on/off commands to Ably
   int switchState = digitalRead(ON_OFF_SWITCH_PIN);
+  
+  // Detect state change with debounce
+  if (switchState != lastSwitchState && millis() - lastSwitchChangeMs > 100) {
+    lastSwitchChangeMs = millis();
+    lastSwitchState = switchState;
+    
+    const char* cmd = (switchState == LOW) ? "on" : "off";
+    bool ok = client.publish("power", cmd);
+    Serial.print("power: "); Serial.print(cmd);
+    Serial.println(ok ? " OK" : " FAILED");
+  }
+
   if (switchState == LOW) {
-    // digitalWrite(LED_PIN, HIGH);
+    // Power is ON - continue to read sensors
   } else {
-    // digitalWrite(LED_PIN, LOW);
+    // Power is OFF - don't read sensors
     return;
   }
 

@@ -13,7 +13,8 @@ module.exports = async function handler(req, res) {
         "motion":  ["subscribe"],          // receive sensor data from Arduino
         "vibrate": ["publish", "subscribe"], // send vibrate command to Arduino
         "encoder": ["subscribe"],           // receive encoder rotation events
-        "buttons": ["subscribe"]            // receive dual button press events
+        "buttons": ["subscribe"],           // receive dual button press events
+        "power":   ["subscribe"]            // receive power on/off commands
       }
     });
     res.json(tokenRequest);

@@ -103,6 +103,7 @@ let ghostLastSeen    = 0;
 let ghostBlipX       = null;  // frozen canvas X when swept
 let ghostBlipY       = null;  // frozen canvas Y when swept
 let compassActive    = false;
+let isPowerOn        = false;  // Power state: default OFF
 let radarMode        = 0;  // 0 = sweep radar, 1 = direction arrow
 
 // ─── Audio: Web Audio API (reliable on mobile) ───────────────────────────────
@@ -165,6 +166,112 @@ function bearing(lat1, lng1, lat2, lng2) {
   return (Math.atan2(Math.sin(dLng)*Math.cos(lat2R), Math.cos(lat1R)*Math.sin(lat2R)-Math.sin(lat1R)*Math.cos(lat2R)*Math.cos(dLng))*180/Math.PI+360)%360;
 }
 function formatDist(m) { return m < 1000 ? `${Math.round(m)} m` : `${(m/1000).toFixed(2)} km`; }
+
+// ─── TV Power Animation ───────────────────────────────────────────────────────
+function playTVAnimation(turnOn) {
+  const overlay = document.getElementById("tv-power-overlay");
+  const canvas = document.getElementById("tv-power-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  
+  const centerX = canvas.width / 2;
+  const centerY = canvas.height / 2;
+  const maxRadius = Math.sqrt(canvas.width ** 2 + canvas.height ** 2) / 2;
+  
+  overlay.style.display = "block";
+  
+  let startTime = Date.now();
+  const duration = 800; // 800ms animation
+  
+  function animate() {
+    const elapsed = Date.now() - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    if (turnOn) {
+      // Expanding circle + glitches turning ON
+      const radius = progress * maxRadius;
+      
+      // Draw expanding circle with scanlines
+      ctx.strokeStyle = "rgba(255,255,255,0.1)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      
+      // Add scanline glitches
+      for (let i = 0; i < 20; i++) {
+        if (Math.random() < progress * 0.7) {
+          const y = centerY + (Math.random() - 0.5) * radius * 2;
+          const x1 = centerX - radius;
+          const x2 = centerX + radius;
+          ctx.strokeStyle = `rgba(255,255,255,${Math.random() * 0.3})`;
+          ctx.lineWidth = Math.random() * 3 + 1;
+          ctx.beginPath();
+          ctx.moveTo(x1, y);
+          ctx.lineTo(x2, y);
+          ctx.stroke();
+        }
+      }
+      
+      // Inner bright growing circle
+      const innerGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius * 0.8);
+      innerGradient.addColorStop(0, `rgba(255,255,200,${progress * 0.3})`);
+      innerGradient.addColorStop(1, "rgba(255,255,200,0)");
+      ctx.fillStyle = innerGradient;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Contracting circle turning OFF
+      const radius = (1 - progress) * maxRadius;
+      
+      // Draw contracting circle with scanlines
+      ctx.strokeStyle = "rgba(255,255,255,0.1)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      
+      // Add scanline glitches
+      for (let i = 0; i < 20; i++) {
+        if (Math.random() < (1 - progress) * 0.7) {
+          const y = centerY + (Math.random() - 0.5) * radius * 2;
+          const x1 = centerX - radius;
+          const x2 = centerX + radius;
+          ctx.strokeStyle = `rgba(255,255,255,${Math.random() * 0.3})`;
+          ctx.lineWidth = Math.random() * 3 + 1;
+          ctx.beginPath();
+          ctx.moveTo(x1, y);
+          ctx.lineTo(x2, y);
+          ctx.stroke();
+        }
+      }
+      
+      // Fading bright circle
+      const innerGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius * 0.8);
+      innerGradient.addColorStop(0, `rgba(255,255,200,${(1 - progress) * 0.3})`);
+      innerGradient.addColorStop(1, "rgba(255,255,200,0)");
+      ctx.fillStyle = innerGradient;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      overlay.style.display = "none";
+    }
+  }
+  
+  animate();
+}
 
 // ─── Canvas: Compass rose ─────────────────────────────────────────────────────
 function drawCompass() {
@@ -385,7 +492,7 @@ function drawRadar() {
         const relRad = (currentRelBear - 90) * Math.PI / 180;
         ghostBlipX = cx + pr * Math.cos(relRad);
         ghostBlipY = cy + pr * Math.sin(relRad);
-        playSonar();
+        if (isPowerOn) playSonar();
       }
 
       const timeSinceSeen = Date.now() - ghostLastSeen;
@@ -420,8 +527,6 @@ function drawRadar() {
     sweepAngle = (sweepAngle + radarSpeed) % 360;
   } else {
     // ─── DIRECTION ARROW MODE ───
-    // Draw bearing indicator with 360° markings and direction arrow
-    
     // Background circles
     radarCtx.strokeStyle = "rgba(180,210,55,.25)"; radarCtx.lineWidth = 1;
     for (let i = 1; i <= 4; i++) {
@@ -600,10 +705,6 @@ function renderLoop() {
 }
 renderLoop();
 
-// Initialize first ghost
-selectGhost(GHOSTS[0]);
-initGPS();
-
 // ─── Ghost keyboard navigation ────────────────────────────────────────────────
 let currentGhostIndex = 0;
 
@@ -630,10 +731,10 @@ function pressButton(btn) {
     radarMode = (radarMode + 1) % 2;
   }
   if (btn === "left") {
-    // Button 2: Switch graph modes (temperature, humidity, EMF)
+    // Button 2: Cycle through graph/compass modes
     rightScreenMode = (rightScreenMode + 1) % 4;
     if (rightScreenMode === 0) {
-      // If we cycle back to compass, show it
+      // Cycle back to compass
       compassWrap.style.display = "block";
       plotWrap.style.display = "none";
     } else {
@@ -643,6 +744,66 @@ function pressButton(btn) {
       if (rightScreenMode === 2) plotLabel.textContent = "Humidity Plot";
       if (rightScreenMode === 3) plotLabel.textContent = "EMF Plot";
     }
+  }
+  if (btn === "center") togglePower();  // Button 3: Toggle power on/off
+}
+
+// ─── Power Toggle ─────────────────────────────────────────────────────────────
+let powerToggleInProgress = false;
+
+function togglePower() {
+  // Debounce: prevent rapid consecutive toggles
+  if (powerToggleInProgress) return;
+  powerToggleInProgress = true;
+  
+  isPowerOn = !isPowerOn;
+  
+  const onSound = document.getElementById("power-on-sound");
+  const offSound = document.getElementById("power-off-sound");
+  
+  // Stop all audio first
+  if (onSound) {
+    onSound.pause();
+    onSound.currentTime = 0;
+  }
+  if (offSound) {
+    offSound.pause();
+    offSound.currentTime = 0;
+  }
+  
+  // Wait a moment before playing new sound to avoid overlap
+  setTimeout(() => {
+    const soundElement = isPowerOn ? onSound : offSound;
+    
+    if (soundElement) {
+      soundElement.currentTime = 0;
+      const playPromise = soundElement.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .catch(e => console.warn("Sound playback failed:", e))
+          .finally(() => {
+            // Allow next toggle after sound is attempted
+            setTimeout(() => { powerToggleInProgress = false; }, 100);
+          });
+      } else {
+        powerToggleInProgress = false;
+      }
+    } else {
+      powerToggleInProgress = false;
+    }
+  }, 50);
+  
+  // Play TV animation
+  playTVAnimation(isPowerOn);
+  
+  // If powering off, fade out content or show disabled state
+  const layout = document.getElementById("pager");
+  if (isPowerOn) {
+    layout.style.opacity = "1";
+    layout.style.pointerEvents = "auto";
+  } else {
+    layout.style.opacity = "0";
+    layout.style.pointerEvents = "none";
   }
 }
 
@@ -808,6 +969,15 @@ function initMagnetometer() {
       pressButton(btn);
     });
 
+    // Power control: receive on/off signals from Arduino
+    const powerCh = ablyClient.channels.get("power");
+    powerCh.subscribe(msg => {
+      const cmd = decodeAblyMsg(msg).trim().toLowerCase();
+      if (cmd === "on" || cmd === "off" || cmd === "power:on" || cmd === "power:off") {
+        pressButton("center");
+      }
+    });
+
     // Wire vibrate publish to radar tap
     const vibrateCh = ablyClient.channels.get("vibrate");
     vibratePublish = () => {
@@ -828,6 +998,13 @@ currentGhostIndex = Math.floor(Math.random() * GHOSTS.length);
 selectGhost(GHOSTS[currentGhostIndex]);
 initGPS();
 initMagnetometer();
+
+// Set initial dark screen state (power OFF)
+const layout = document.getElementById("pager");
+if (layout) {
+  layout.style.opacity = "0";
+  layout.style.pointerEvents = "none";
+}
 
 // ─── Fit fixed 1912×850 layout to any actual viewport size ───────────────────
 const scaleRoot = document.getElementById('scale-root');

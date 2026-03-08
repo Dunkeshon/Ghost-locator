@@ -15,6 +15,19 @@
 </head>
 
 <body>
+    <!-- Audio elements for power on/off -->
+    <audio id="power-on-sound" preload="auto">
+        <source src="milanwulf-foot-switch-166326.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="power-off-sound" preload="auto">
+        <source src="dragon-studio-power-off-386180.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- TV Power Animation Overlay -->
+    <div id="tv-power-overlay" class="tv-power-overlay" style="display: none;">
+        <canvas id="tv-power-canvas"></canvas>
+    </div>
+
     <div id="scale-root">
         <!-- 3-panel fixed row layout: 1912×850px -->
         <div class="layout" id="pager">
