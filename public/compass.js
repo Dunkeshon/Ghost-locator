@@ -268,7 +268,7 @@ function drawCompass() {
 
   // ── Fixed cardinal labels (N/S/E/W unchanged by heading) ─────────────────
   const cardR = maxR * 0.94;
-  [["N",0,"#ff3333"],["E",90,"#B7B4AC"],["S",180,"#B7B4AC"],["W",270,"#B7B4AC"]].forEach(([lbl,deg,col]) => {
+  [["N",0,"#B4D237"],["E",90,"#B7B4AC"],["S",180,"#B7B4AC"],["W",270,"#B7B4AC"]].forEach(([lbl,deg,col]) => {
     const rad = (deg - 90) * Math.PI / 180;
     compassCtx.fillStyle    = col;
     compassCtx.font         = `bold ${Math.max(12, maxR * 0.14)}px system-ui`;
