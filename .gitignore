@@ -6,3 +6,4 @@ ArduinoMain/secrets.h
 # Dependencies
 node_modules/
 .vercel
+*.tmp
