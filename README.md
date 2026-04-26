@@ -1,5 +1,9 @@
 # Ghost Locator
 
+
+
+![image](./DOCS/image%205.png)
+
 The Ghost Locator is an interactive system that bridges the physical and digital worlds. It uses an Arduino-based handheld client and a Web-based mobile interface to simulate a paranormal investigation tool. By leveraging real-time socket communication, the system syncs physical sensations (vibration, hardware switches) with digital data (GPS, Google Maps, and environmental sensors).
 
 ## Core Technologies
@@ -102,3 +106,7 @@ When the user clicks the Compass on the web client, the system uses the lat and 
   zoom: "3a" 
 }
 ```
+
+![image](./DOCS/P1044783%201.png)
+
+
